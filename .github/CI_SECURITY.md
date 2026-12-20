@@ -25,6 +25,8 @@ An event with no PR association resolves its head commit only when exactly one o
 
 An already queued auto-merge keeps its selected method. Lifecycle runs serialize to avoid racing readiness and merge changes. Successful CI, CodeQL, and route-policy events each provide a chance to advance a trusted PR; Pages dispatch after a promotion is preserved. A trusted ancestry-sync branch must belong to this repository to select merge commits. Run `node scripts/ci/lifecycle-controller.test.mjs` locally to exercise the controller with mocked GitHub responses and no remote writes.
 
+Immediately before changing a PR, the controller rechecks that it is open and still has the validated head and target. A maintainer can still merge between that read and the merge request. If GitHub reports a concurrent or already-completed merge, the controller accepts it only when GitHub confirms the same head and target were merged. It never retries the merge write; unconfirmed races and other errors fail the run.
+
 ## Workflow supply chain
 
 All `uses:` references are pinned to verified full commit SHAs. Dependabot checks the `github-actions` ecosystem weekly and proposes grouped pin updates through the same required gate.

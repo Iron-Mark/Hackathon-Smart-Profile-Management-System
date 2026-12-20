@@ -55,9 +55,9 @@ jobs:
             RUN_HEAD_SHA="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
           fi
 
-          read -r state draft author association head_owner current_head_sha base_ref head_ref head_repository < <(
+          read -r state author association head_owner current_head_sha base_ref head_ref head_repository < <(
             gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" \
-              --jq '[.state, (.draft | tostring), .user.login, .author_association, .head.repo.owner.login, .head.sha, .base.ref, .head.ref, .head.repo.full_name] | @tsv'
+              --jq '[.state, .user.login, .author_association, .head.repo.owner.login, .head.sha, .base.ref, .head.ref, .head.repo.full_name] | @tsv'
           )
 
           trusted=false
@@ -83,12 +83,39 @@ jobs:
             echo "Required checks are not all successful; leaving PR unchanged."
             exit 0
           fi
-          latest_head_sha="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
-          if [[ "${latest_head_sha}" != "${current_head_sha}" ]]; then
-            echo "PR moved during validation; leaving it unchanged."
+          latest_pr="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" \
+            --jq '[.state, .head.sha, .base.ref, (.auto_merge != null), .draft] | @tsv')"
+          IFS=$'\t' read -r latest_state latest_head_sha latest_base_ref auto_merge_enabled draft <<< "${latest_pr}"
+          if [[ "${latest_state}" != "open" || "${latest_head_sha}" != "${current_head_sha}" || "${latest_base_ref}" != "${base_ref}" ]]; then
+            echo "PR closed or changed during validation; leaving it unchanged."
             exit 0
           fi
-          auto_merge_enabled="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.auto_merge != null')"
+
+          queue_merge() {
+            local merge_output merge_exit confirmed
+            if merge_output="$(gh pr merge "${pr_url}" --auto "$1" --match-head-commit "${current_head_sha}" 2>&1)"; then
+              printf '%s\n' "${merge_output}"
+              return 0
+            else
+              merge_exit=$?
+            fi
+
+            # A maintainer can merge even while lifecycle runs are serialized.
+            # Trust the resulting PR state, not the merge error, and never retry a write.
+            if [[ "${merge_output}" == *"GraphQL: Merge already in progress (mergePullRequest)"* ||
+                  "${merge_output}" == *"GraphQL: Pull request is already merged (mergePullRequest)"* ]]; then
+              if confirmed="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" \
+                --jq '[.merged, .head.sha, .base.ref] | @tsv')" &&
+                [[ "${confirmed}" == "true"$'\t'"${current_head_sha}"$'\t'"${base_ref}" ]]; then
+                echo "PR #${PR_NUMBER} already merged with the validated head and target."
+                return 0
+              fi
+            fi
+
+            printf '%s\n' "${merge_output}" >&2
+            return "${merge_exit}"
+          }
+
           if [[ "${draft}" == "true" && "${auto_merge_enabled}" != "true" ]]; then
             gh pr ready "${pr_url}"
           fi
@@ -97,9 +124,9 @@ jobs:
             if [[ "${auto_merge_enabled}" == "true" ]]; then
               echo "PR is already queued for auto-merge; preserving its merge method."
             elif [[ "${head_ref}" == "dev" ]]; then
-              gh pr merge "${pr_url}" --auto --merge --match-head-commit "${current_head_sha}"
+              queue_merge --merge
             else
-              gh pr merge "${pr_url}" --auto --squash --match-head-commit "${current_head_sha}"
+              queue_merge --squash
             fi
 
             # GITHUB_TOKEN merges do not create a push workflow run, so Pages
@@ -124,8 +151,8 @@ jobs:
           elif [[ "${base_ref}" == "dev" && "${auto_merge_enabled}" != "true" ]]; then
             if [[ "${head_repository}" == "${REPOSITORY}" && "${head_ref}" == sync/main-to-dev-* ]]; then
               # Back-merges must preserve main ancestry; squash would recreate divergence.
-              gh pr merge "${pr_url}" --auto --merge --match-head-commit "${current_head_sha}"
+              queue_merge --merge
             else
-              gh pr merge "${pr_url}" --auto --squash --match-head-commit "${current_head_sha}"
+              queue_merge --squash
             fi
           fi
