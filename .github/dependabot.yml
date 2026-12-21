@@ -1,10 +1,13 @@
 version: 2
 updates:
+  # Security updates always target the default branch (main) and ignore any
+  # ecosystem block with a custom target-branch. Keep this entry separate from
+  # the dev version-update entry below so npm-security grouping continues to apply.
   - package-ecosystem: npm
-    directory: /
+    directory: "/"
     schedule:
       interval: weekly
-    # Keep the released demo parked between security advisories.
+    # Disable routine version updates on main; they run against dev below.
     open-pull-requests-limit: 0
     labels:
       - dependencies
@@ -16,7 +19,7 @@ updates:
           - "*"
 
   - package-ecosystem: github-actions
-    directory: /
+    directory: "/"
     target-branch: dev
     schedule:
       interval: weekly

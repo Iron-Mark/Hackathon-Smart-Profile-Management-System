@@ -123,10 +123,10 @@ jobs:
             # Auto-merge waits for remaining required checks (CodeQL analyze, route-policy).
             if [[ "${auto_merge_enabled}" == "true" ]]; then
               echo "PR is already queued for auto-merge; preserving its merge method."
-            elif [[ "${head_ref}" == "dev" ]]; then
-              queue_merge --merge
             else
-              queue_merge --squash
+              # Ruleset "Production: main accepts dev only" allows merge commits only
+              # (applies to both dev promotions and Dependabot security PRs into main).
+              queue_merge --merge
             fi
 
             # GITHUB_TOKEN merges do not create a push workflow run, so Pages
