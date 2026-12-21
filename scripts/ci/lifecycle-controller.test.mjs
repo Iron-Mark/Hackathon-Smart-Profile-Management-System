@@ -72,6 +72,7 @@ if (smart) {
     { name: "merge race confirms exact dev PR", mergeError: race, confirmed: "true\tcurrent\tdev" },
     { name: "already merged response confirms exact PR", mergeError: "GraphQL: Pull request is already merged (mergePullRequest)", confirmed: "true\tcurrent\tdev" },
     { name: "merge race confirms main promotion and preserves Pages", base: "main", head: "dev", mergeError: race, confirmed: "true\tcurrent\tmain", deploy: true },
+    { name: "dependabot security PR to main uses merge commit", base: "main", head: "dependabot/npm_and_yarn/npm-security-test", method: "--merge" },
     { name: "unresolved merge race fails", mergeError: race, fails: true },
     { name: "merge race for different head fails", mergeError: race, confirmed: "true\tother\tdev", fails: true },
     { name: "merge race for different target fails", mergeError: race, confirmed: "true\tcurrent\tmain", fails: true },
