@@ -15,7 +15,13 @@ test('public demo entry is usable on a mobile viewport', async ({ page }) => {
 
   await expect(page.getByText('Browser-local demo mode')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start demo' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Web Vitals' })).toBeVisible()
+  const webVitalsButton = page.getByRole('button', { name: 'Web Vitals' })
+  await expect(webVitalsButton).toBeVisible()
+  await expect
+    .poll(() =>
+      webVitalsButton.evaluate(button => getComputedStyle(button.parentElement!).position)
+    )
+    .toBe('static')
   await expect(
     page.getByRole('heading', {
       name: /CCIS Smart Faculty Profile Management System/i
@@ -54,6 +60,7 @@ test('seeded demo login is usable on a tablet viewport', async ({ page }) => {
     page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i })
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Clear demo data' })).toBeVisible()
+  await expect(page.getByText('Upcoming Deadlines')).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
 })
 

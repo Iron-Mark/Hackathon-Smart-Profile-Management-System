@@ -1,10 +1,9 @@
 // src/pages/faculty/profile/index.tsx
 import { useEffect, useState, useRef } from 'react'
 import { PageShell } from '@/components/layout/PageShell'
-import { Notice } from '@/components/layout/Notice'
 import { Section } from '@/components/layout/Section'
 import { Accordion } from '@/components/ui/accordion'
-import { Edit3Icon, SparklesIcon, PlusIcon, Trash2Icon, FileTextIcon, DownloadIcon } from 'lucide-react'
+import { Edit3Icon, Trash2Icon } from 'lucide-react'
 import { analyzeDocument } from '@/tools/ai/analyzeDocument'
 import ProfileHeader from './ProfileHeader'
 import ProfileSection from './ProfileSection'
@@ -192,17 +191,23 @@ export default function ProfilePage () {
 
   const handleGenerateSummary = async () => {
     setIsGenerating(true)
-    const profileText = `
-      Education: ${educationData.map(e => `${e.degree} at ${e.institution}`).join(', ')}.
-      Work Experience: ${workData.map(w => `${w.role} at ${w.organization}`).join(', ')}.
-      Professional Development: ${developmentData.map(d => `${d.role} at ${d.organization}`).join(', ')}.
-    `
-    const generatedSummary = await analyzeDocument(
-      profileText, 
-      'Generate a professional profile summary in 2-3 sentences based on the following data.'
-    )
-    setTempDescription(generatedSummary)
-    setIsGenerating(false)
+    try {
+      const profileText = `
+        Education: ${educationData.map(e => `${e.degree} at ${e.institution}`).join(', ')}.
+        Work Experience: ${workData.map(w => `${w.role} at ${w.organization}`).join(', ')}.
+        Professional Development: ${developmentData.map(d => `${d.role} at ${d.organization}`).join(', ')}.
+      `
+      const generatedSummary = await analyzeDocument(
+        profileText,
+        'Generate a professional profile summary in 2-3 sentences based on the following data.'
+      )
+      setTempDescription(generatedSummary)
+    } catch (error) {
+      console.error('Error generating profile summary:', error)
+      toast.error('Failed to generate profile summary')
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   const handleGenerateAIBio = async () => {
@@ -361,33 +366,25 @@ export default function ProfilePage () {
   }
 
   const handleProfileImageUpload = async (file: File) => {
-    try {
-      await uploadToUserFolder({
-        bucketName: 'pictures-and-documents',
-        file: file,
-        filename: 'profile-picture',
-        type: 'Profile Picture',
-        userId: userId
-      })
-      toast.success('Profile picture updated')
-    } catch (error) {
-      toast.error('Failed to upload profile picture')
-    }
+    await uploadToUserFolder({
+      bucketName: 'pictures-and-documents',
+      file: file,
+      filename: 'profile-picture',
+      type: 'Profile Picture',
+      userId: userId
+    })
+    toast.success('Profile picture updated')
   }
 
   const handleBannerImageUpload = async (file: File) => {
-    try {
-      await uploadToUserFolder({
-        bucketName: 'pictures-and-documents',
-        file: file,
-        filename: 'banner-picture',
-        type: 'Banner Picture',
-        userId: userId
-      })
-      toast.success('Banner picture updated')
-    } catch (error) {
-      toast.error('Failed to upload banner picture')
-    }
+    await uploadToUserFolder({
+      bucketName: 'pictures-and-documents',
+      file: file,
+      filename: 'banner-picture',
+      type: 'Banner Picture',
+      userId: userId
+    })
+    toast.success('Banner picture updated')
   }
 
   if (isLoading) {
@@ -403,46 +400,38 @@ export default function ProfilePage () {
               userId={userId}
               onProfileImageUpload={handleProfileImageUpload}
               onBannerImageUpload={handleBannerImageUpload}
-              className='relative flex flex-col items-center text-center'
             />
 
             <div className='mt-6 max-w-4xl mx-auto space-y-6'>
-              <Notice
-                tone="info"
-                icon={SparklesIcon}
-                className="print:hidden"
-                title="Smart Profile Builder"
-                description="Upload your CV, Certificate, or Diploma and let AI extract the details for you."
-              >
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button 
-                      variant="outline"
-                      onClick={() => window.print()}
-                      className="border-info/40 text-info hover:bg-info/10"
-                    >
-                      <DownloadIcon className="w-4 h-4 mr-2" />
-                      Export PDF
-                    </Button>
-                    <Button 
-                      onClick={() => autoFillInputRef.current?.click()}
-                      disabled={isAutoFilling}
-                      className="bg-info hover:bg-info/90 text-info-foreground whitespace-nowrap"
-                    >
-                      <FileTextIcon className="w-4 h-4 mr-2" />
-                      {isAutoFilling ? 'Extracting...' : 'Upload & Auto-fill'}
-                    </Button>
+              <div className='flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between'>
+                <div>
+                  <p className='text-sm font-medium text-foreground'>Smart Profile Builder</p>
+                  <p className='text-sm text-muted-foreground'>Add a CV, certificate, or diploma.</p>
+                </div>
+                <div className='flex flex-wrap gap-2'>
+                  <Button
+                    onClick={() => autoFillInputRef.current?.click()}
+                    disabled={isAutoFilling}
+                    className='whitespace-nowrap'
+                  >
+                    {isAutoFilling ? 'Extracting…' : 'Upload & Auto-fill'}
+                  </Button>
+                  <Button variant='ghost' onClick={() => window.print()}>
+                    Export PDF
+                  </Button>
                   <input
                     type="file"
                     ref={autoFillInputRef}
                     onChange={handleAutoFill}
                     accept="image/*,.pdf"
+                    aria-label='Choose a document to auto-fill your profile'
                     className="hidden"
                   />
-                  </div>
-              </Notice>
+                </div>
+              </div>
 
               <Section
-                title={<span className="text-success">Profile Description</span>}
+                title='Profile summary'
                 actions={
                   <div className="flex gap-2 print:hidden">
                     <Button 
@@ -452,13 +441,15 @@ export default function ProfilePage () {
                       disabled={isGenerating}
                       className="text-info border-info/40 hover:bg-info/10 text-xs sm:text-sm"
                     >
-                      <SparklesIcon className="w-4 h-4 mr-1 sm:mr-2" />
                       {isGenerating ? 'Generating Bio...' : 'Generate AI Bio'}
                     </Button>
                     <Dialog open={isEditingDescription} onOpenChange={setIsEditingDescription}>
                       <DialogTrigger asChild>
-                        <button aria-label="Edit profile description" className='text-muted-foreground hover:text-foreground p-2'>
-                          <Edit3Icon className='w-5 h-5' />
+                        <button
+                          type='button'
+                          className='min-h-11 rounded-md px-3 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                        >
+                          Edit profile description
                         </button>
                       </DialogTrigger>
                       <DialogContent>
@@ -473,6 +464,7 @@ export default function ProfilePage () {
                             className='flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
                             value={tempDescription}
                             onChange={e => setTempDescription(e.target.value)}
+                            aria-label='Profile summary'
                             placeholder='Edit your professional description here'
                           />
                           <div className='flex justify-between items-center'>
@@ -482,8 +474,7 @@ export default function ProfilePage () {
                               disabled={isGenerating}
                               className="text-info border-info/40 hover:bg-info/10"
                             >
-                              <SparklesIcon className="w-4 h-4 mr-2" />
-                              {isGenerating ? 'Generating...' : 'AI Generate Summary'}
+                              {isGenerating ? 'Generating...' : 'Generate summary'}
                             </Button>
                             <Button onClick={handleSaveDescription}>Save</Button>
                           </div>
@@ -493,31 +484,29 @@ export default function ProfilePage () {
                   </div>
                 }
               >
-                <p className='leading-relaxed text-sm sm:text-base'>
+                <p className='text-base leading-relaxed'>
                   {description.description || <span className="text-muted-foreground italic">No description provided. Click edit to add one.</span>}
                 </p>
               </Section>
 
-              {/* Educational Background */}
-              <div className="overflow-hidden rounded-lg border border-border divide-y divide-border">
               <Accordion
                 type='multiple'
-                value={openSections.filter(s => s === 'education')}
-                onValueChange={value => {
-                  const newOpenSections = openSections.filter(s => s !== 'education')
-                  if (value.includes('education')) newOpenSections.push('education')
-                  setOpenSections(newOpenSections)
-                }}
+                value={openSections}
+                onValueChange={setOpenSections}
+                className='space-y-3'
               >
                 <ProfileSection value='education' title='Educational Background'>
-                  <div className="space-y-4">
+                  <div className='space-y-3'>
                     {educationData.map(ed => (
-                      <div key={ed.id} className='pb-3 border-b last:border-b-0 flex justify-between items-start'>
-                        <div>
-                          <p className='font-medium text-foreground text-sm sm:text-md'>{ed.degree}</p>
-                          <p className='text-xs sm:text-sm text-muted-foreground'>{ed.institution} • {ed.startDate} - {ed.endDate}</p>
+                      <div key={ed.id} className='flex items-start justify-between gap-4 py-2'>
+                        <div className='min-w-0'>
+                          <p className='font-medium text-foreground'>{ed.degree}</p>
+                          <p className='text-sm text-muted-foreground'>
+                            {ed.institution}
+                            {(ed.startDate || ed.endDate) && `, ${ed.startDate || ''} - ${ed.endDate || ''}`}
+                          </p>
                         </div>
-                        <div className="flex space-x-2">
+                        <div className='flex shrink-0 gap-1'>
                     <Dialog
                       open={editingEducation?.id === ed.id && !isAddingEdu}
                       onOpenChange={(open) => {
@@ -525,21 +514,18 @@ export default function ProfilePage () {
                       }}
                     >
                       <DialogTrigger asChild>
-                              <button aria-label={`Edit education ${ed.degree}`} className='text-muted-foreground hover:text-success' onClick={() => { setEditingEducation(ed); setIsAddingEdu(false); }}>
+                              <button type='button' aria-label={`Edit education ${ed.degree}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => { setEditingEducation(ed); setIsAddingEdu(false); }}>
                                 <Edit3Icon className='w-4 h-4' />
                               </button>
                             </DialogTrigger>
-                            <DialogContent>
+                            <DialogContent aria-describedby={undefined}>
                               <DialogHeader>
                                 <DialogTitle>Edit Education</DialogTitle>
-                                <DialogDescription>
-                                  Update this education entry on your faculty profile.
-                                </DialogDescription>
                               </DialogHeader>
                               <EducationForm data={editingEducation} onChange={setEditingEducation} onSave={handleSaveEducation} onCancel={() => setEditingEducation(null)} />
                             </DialogContent>
                           </Dialog>
-                          <button aria-label={`Delete education ${ed.degree}`} className='text-muted-foreground hover:text-destructive' onClick={() => handleDelete('educational_background', ed.id)}>
+                          <button type='button' aria-label={`Delete education ${ed.degree}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => handleDelete('educational_background', ed.id)}>
                             <Trash2Icon className='w-4 h-4' />
                           </button>
                         </div>
@@ -555,44 +541,30 @@ export default function ProfilePage () {
                       }}
                     >
                       <DialogTrigger asChild>
-                        <Button variant="outline" className="w-full border-dashed" onClick={() => { setEditingEducation({ id: '', degree: '', institution: '', startDate: '', endDate: '' }); setIsAddingEdu(true); }}>
-                          <PlusIcon className="w-4 h-4 mr-2" /> Add Education
+                        <Button variant='ghost' className='w-full justify-start px-0 text-primary' onClick={() => { setEditingEducation({ id: '', degree: '', institution: '', startDate: '', endDate: '' }); setIsAddingEdu(true); }}>
+                          Add Education
                         </Button>
                       </DialogTrigger>
-                      <DialogContent>
+                      <DialogContent aria-describedby={undefined}>
                         <DialogHeader>
                           <DialogTitle>Add Education</DialogTitle>
-                          <DialogDescription>
-                            Add an education entry to your faculty profile.
-                          </DialogDescription>
                         </DialogHeader>
                         <EducationForm data={editingEducation} onChange={setEditingEducation} onSave={handleSaveEducation} onCancel={() => setEditingEducation(null)} />
                       </DialogContent>
                     </Dialog>
                   </div>
                 </ProfileSection>
-              </Accordion>
 
-              {/* Work Experience */}
-              <Accordion
-                type='multiple'
-                value={openSections.filter(s => s === 'work')}
-                onValueChange={value => {
-                  const newOpenSections = openSections.filter(s => s !== 'work')
-                  if (value.includes('work')) newOpenSections.push('work')
-                  setOpenSections(newOpenSections)
-                }}
-              >
                 <ProfileSection value='work' title='Work Experiences'>
-                  <div className="space-y-4">
+                  <div className='space-y-3'>
                     {workData.map(we => (
-                      <div key={we.id} className='pb-4 border-b last:border-b-0 flex justify-between items-start'>
-                        <div>
-                          <p className='font-medium text-foreground text-sm sm:text-md'>{we.role}</p>
-                          <p className='text-xs sm:text-sm text-muted-foreground'>{we.organization} • {we.period}</p>
-                          {we.details && <p className='mt-1 text-xs sm:text-sm text-card-foreground'>{we.details}</p>}
+                      <div key={we.id} className='flex items-start justify-between gap-4 py-2'>
+                        <div className='min-w-0'>
+                          <p className='font-medium text-foreground'>{we.role}</p>
+                          <p className='text-sm text-muted-foreground'>{we.organization}, {we.period}</p>
+                          {we.details && <p className='mt-1 text-sm text-foreground'>{we.details}</p>}
                         </div>
-                        <div className="flex space-x-2">
+                        <div className='flex shrink-0 gap-1'>
                           <Dialog
                             open={editingWork?.id === we.id && !isAddingWork}
                             onOpenChange={(open) => {
@@ -600,21 +572,18 @@ export default function ProfilePage () {
                             }}
                           >
                             <DialogTrigger asChild>
-                              <button aria-label={`Edit work experience ${we.role}`} className='text-muted-foreground hover:text-success' onClick={() => { setEditingWork(we); setIsAddingWork(false); }}>
+                              <button type='button' aria-label={`Edit work experience ${we.role}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => { setEditingWork(we); setIsAddingWork(false); }}>
                                 <Edit3Icon className='w-4 h-4' />
                               </button>
                             </DialogTrigger>
-                            <DialogContent>
+                            <DialogContent aria-describedby={undefined}>
                               <DialogHeader>
                                 <DialogTitle>Edit Work Experience</DialogTitle>
-                                <DialogDescription>
-                                  Update this work experience entry on your faculty profile.
-                                </DialogDescription>
                               </DialogHeader>
                               <WorkForm data={editingWork} onChange={setEditingWork} onSave={handleSaveWork} onCancel={() => setEditingWork(null)} />
                             </DialogContent>
                           </Dialog>
-                          <button aria-label={`Delete work experience ${we.role}`} className='text-muted-foreground hover:text-destructive' onClick={() => handleDelete('work_experiences', we.id)}>
+                          <button type='button' aria-label={`Delete work experience ${we.role}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => handleDelete('work_experiences', we.id)}>
                             <Trash2Icon className='w-4 h-4' />
                           </button>
                         </div>
@@ -630,44 +599,30 @@ export default function ProfilePage () {
                       }}
                     >
                       <DialogTrigger asChild>
-                        <Button variant="outline" className="w-full border-dashed" onClick={() => { setEditingWork({ id: '', role: '', organization: '', period: '', details: '' }); setIsAddingWork(true); }}>
-                          <PlusIcon className="w-4 h-4 mr-2" /> Add Work Experience
+                        <Button variant='ghost' className='w-full justify-start px-0 text-primary' onClick={() => { setEditingWork({ id: '', role: '', organization: '', period: '', details: '' }); setIsAddingWork(true); }}>
+                          Add Work Experience
                         </Button>
                       </DialogTrigger>
-                      <DialogContent>
+                      <DialogContent aria-describedby={undefined}>
                         <DialogHeader>
                           <DialogTitle>Add Work Experience</DialogTitle>
-                          <DialogDescription>
-                            Add a work experience entry to your faculty profile.
-                          </DialogDescription>
                         </DialogHeader>
                         <WorkForm data={editingWork} onChange={setEditingWork} onSave={handleSaveWork} onCancel={() => setEditingWork(null)} />
                       </DialogContent>
                     </Dialog>
                   </div>
                 </ProfileSection>
-              </Accordion>
 
-              {/* Professional Development */}
-              <Accordion
-                type='multiple'
-                value={openSections.filter(s => s === 'development')}
-                onValueChange={value => {
-                  const newOpenSections = openSections.filter(s => s !== 'development')
-                  if (value.includes('development')) newOpenSections.push('development')
-                  setOpenSections(newOpenSections)
-                }}
-              >
                 <ProfileSection value='development' title='Professional Development'>
-                  <div className="space-y-4">
+                  <div className='space-y-3'>
                     {developmentData.map(item => (
-                      <div key={item.id} className='pb-4 border-b last:border-b-0 flex justify-between items-start'>
-                        <div>
-                          <p className='font-medium text-foreground text-sm sm:text-md'>{item.role}</p>
-                          <p className='text-xs sm:text-sm text-muted-foreground'>{item.organization} • {item.period}</p>
-                          {item.details && <p className='mt-1 text-xs sm:text-sm text-card-foreground'>{item.details}</p>}
+                      <div key={item.id} className='flex items-start justify-between gap-4 py-2'>
+                        <div className='min-w-0'>
+                          <p className='font-medium text-foreground'>{item.role}</p>
+                          <p className='text-sm text-muted-foreground'>{item.organization}, {item.period}</p>
+                          {item.details && <p className='mt-1 text-sm text-foreground'>{item.details}</p>}
                         </div>
-                        <div className="flex space-x-2">
+                        <div className='flex shrink-0 gap-1'>
                           <Dialog
                             open={editingDevelopment?.id === item.id && !isAddingDev}
                             onOpenChange={(open) => {
@@ -675,21 +630,18 @@ export default function ProfilePage () {
                             }}
                           >
                             <DialogTrigger asChild>
-                              <button aria-label={`Edit development ${item.role}`} className='text-muted-foreground hover:text-success' onClick={() => { setEditingDevelopment(item); setIsAddingDev(false); }}>
+                              <button type='button' aria-label={`Edit development ${item.role}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => { setEditingDevelopment(item); setIsAddingDev(false); }}>
                                 <Edit3Icon className='w-4 h-4' />
                               </button>
                             </DialogTrigger>
-                            <DialogContent>
+                            <DialogContent aria-describedby={undefined}>
                               <DialogHeader>
                                 <DialogTitle>Edit Development</DialogTitle>
-                                <DialogDescription>
-                                  Update this professional development entry on your faculty profile.
-                                </DialogDescription>
                               </DialogHeader>
                               <DevForm data={editingDevelopment} onChange={setEditingDevelopment} onSave={handleSaveDevelopment} onCancel={() => setEditingDevelopment(null)} />
                             </DialogContent>
                           </Dialog>
-                          <button aria-label={`Delete development ${item.role}`} className='text-muted-foreground hover:text-destructive' onClick={() => handleDelete('professional_development', item.id)}>
+                          <button type='button' aria-label={`Delete development ${item.role}`} className='min-h-11 min-w-11 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' onClick={() => handleDelete('professional_development', item.id)}>
                             <Trash2Icon className='w-4 h-4' />
                           </button>
                         </div>
@@ -705,16 +657,13 @@ export default function ProfilePage () {
                       }}
                     >
                       <DialogTrigger asChild>
-                        <Button variant="outline" className="w-full border-dashed" onClick={() => { setEditingDevelopment({ id: '', role: '', organization: '', period: '', details: '' }); setIsAddingDev(true); }}>
-                          <PlusIcon className="w-4 h-4 mr-2" /> Add Professional Development
+                        <Button variant='ghost' className='w-full justify-start px-0 text-primary' onClick={() => { setEditingDevelopment({ id: '', role: '', organization: '', period: '', details: '' }); setIsAddingDev(true); }}>
+                          Add Professional Development
                         </Button>
                       </DialogTrigger>
-                      <DialogContent>
+                      <DialogContent aria-describedby={undefined}>
                         <DialogHeader>
                           <DialogTitle>Add Professional Development</DialogTitle>
-                          <DialogDescription>
-                            Add a professional development entry to your faculty profile.
-                          </DialogDescription>
                         </DialogHeader>
                         <DevForm data={editingDevelopment} onChange={setEditingDevelopment} onSave={handleSaveDevelopment} onCancel={() => setEditingDevelopment(null)} />
                       </DialogContent>
@@ -722,7 +671,6 @@ export default function ProfilePage () {
                   </div>
                 </ProfileSection>
               </Accordion>
-              </div>
             </div>
     </PageShell>
   )
@@ -732,11 +680,11 @@ function EducationForm ({ data, onChange, onSave, onCancel }: { data: Educationa
   if (!data) return null
   return (
     <div className='space-y-4'>
-      <Input value={data.degree} onChange={e => onChange({ ...data, degree: e.target.value })} placeholder='Degree (e.g. B.S. Computer Science)' />
-      <Input value={data.institution} onChange={e => onChange({ ...data, institution: e.target.value })} placeholder='Institution' />
+      <Input aria-label='Degree' value={data.degree} onChange={e => onChange({ ...data, degree: e.target.value })} placeholder='Degree (e.g. B.S. Computer Science)' />
+      <Input aria-label='Institution' value={data.institution} onChange={e => onChange({ ...data, institution: e.target.value })} placeholder='Institution' />
       <div className="grid grid-cols-2 gap-2">
-        <Input type="date" value={data.startDate} onChange={e => onChange({ ...data, startDate: e.target.value })} placeholder="Start Date" />
-        <Input type="date" value={data.endDate} onChange={e => onChange({ ...data, endDate: e.target.value })} placeholder="End Date" />
+        <Input aria-label='Start date' type="date" value={data.startDate} onChange={e => onChange({ ...data, startDate: e.target.value })} placeholder="Start Date" />
+        <Input aria-label='End date' type="date" value={data.endDate} onChange={e => onChange({ ...data, endDate: e.target.value })} placeholder="End Date" />
       </div>
       <div className='flex justify-end space-x-2'>
         <Button variant='secondary' onClick={onCancel}>Cancel</Button>
@@ -750,13 +698,14 @@ function WorkForm ({ data, onChange, onSave, onCancel }: { data: WorkExperiences
   if (!data) return null
   return (
     <div className='space-y-4'>
-      <Input value={data.role} onChange={e => onChange({ ...data, role: e.target.value })} placeholder='Role' />
-      <Input value={data.organization} onChange={e => onChange({ ...data, organization: e.target.value })} placeholder='Organization' />
-      <Input value={data.period} onChange={e => onChange({ ...data, period: e.target.value })} placeholder='Period (e.g. Jan 2020 - Dec 2022)' />
+      <Input aria-label='Role' value={data.role} onChange={e => onChange({ ...data, role: e.target.value })} placeholder='Role' />
+      <Input aria-label='Organization' value={data.organization} onChange={e => onChange({ ...data, organization: e.target.value })} placeholder='Organization' />
+      <Input aria-label='Period' value={data.period} onChange={e => onChange({ ...data, period: e.target.value })} placeholder='Period (e.g. Jan 2020 - Dec 2022)' />
       <textarea
         className='flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
         value={data.details}
         onChange={e => onChange({ ...data, details: e.target.value })}
+        aria-label='Work experience details'
         placeholder='Details'
       />
       <div className='flex justify-end space-x-2'>
@@ -771,13 +720,14 @@ function DevForm ({ data, onChange, onSave, onCancel }: { data: ProfessionalDeve
   if (!data) return null
   return (
     <div className='space-y-4'>
-      <Input value={data.role} onChange={e => onChange({ ...data, role: e.target.value })} placeholder='Role/Activity' />
-      <Input value={data.organization} onChange={e => onChange({ ...data, organization: e.target.value })} placeholder='Organization' />
-      <Input value={data.period} onChange={e => onChange({ ...data, period: e.target.value })} placeholder='Period' />
+      <Input aria-label='Role or activity' value={data.role} onChange={e => onChange({ ...data, role: e.target.value })} placeholder='Role/Activity' />
+      <Input aria-label='Organization' value={data.organization} onChange={e => onChange({ ...data, organization: e.target.value })} placeholder='Organization' />
+      <Input aria-label='Period' value={data.period} onChange={e => onChange({ ...data, period: e.target.value })} placeholder='Period' />
       <textarea
         className='flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
         value={data.details}
         onChange={e => onChange({ ...data, details: e.target.value })}
+        aria-label='Professional development details'
         placeholder='Details'
       />
       <div className='flex justify-end space-x-2'>

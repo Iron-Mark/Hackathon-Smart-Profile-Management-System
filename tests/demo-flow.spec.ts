@@ -19,16 +19,24 @@ test('demo faculty upload can be approved by an admin end to end', async ({ page
       buffer: Buffer.from('demo image content'),
     });
   await page.getByRole('button', { name: 'Submit files' }).click();
-  await expect(page.getByText('Type: Certificates')).toBeVisible();
+  await expect(page.getByText('Classified as Certificates')).toBeVisible()
 
   await page.goto(appRoute('/auth/login'));
   await page.getByRole('button', { name: 'Admin demo' }).click();
   await page.getByRole('button', { name: 'Login' }).click();
 
   await expect(page).toHaveURL(appRoutePattern('/admin/dashboard'));
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(appRoute('/admin/approvals'));
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(horizontalOverflow).toBeLessThanOrEqual(1);
 
-  const uploadedRow = page.locator('tr', { hasText: 'board-exam-certificate.png' });
+  const uploadedRow = page
+    .getByRole('list', { name: 'Submission queue' })
+    .getByRole('listitem')
+    .filter({ hasText: 'board-exam-certificate.png' });
   await expect(uploadedRow).toContainText('Pending');
 
   const previewPromise = page.waitForEvent('popup');
@@ -211,14 +219,17 @@ test('admin account deletion is guarded and removes demo file previews', async (
       buffer: Buffer.from('delete me'),
     });
   await page.getByRole('button', { name: 'Submit files' }).click();
-  await expect(page.getByText('Type: Certificates')).toBeVisible();
+  await expect(page.getByText('Classified as Certificates')).toBeVisible();
 
   await page.goto(appRoute('/auth/login'));
   await page.getByRole('button', { name: 'Admin demo' }).click();
   await page.getByRole('button', { name: 'Login' }).click();
   await page.goto(appRoute('/admin/approvals'));
 
-  const uploadedRow = page.locator('tr', { hasText: 'delete-me-certificate.png' });
+  const uploadedRow = page
+    .getByRole('list', { name: 'Submission queue' })
+    .getByRole('listitem')
+    .filter({ hasText: 'delete-me-certificate.png' });
   const previewPromise = page.waitForEvent('popup');
   await uploadedRow.getByRole('button', { name: 'View' }).click();
   const previewPage = await previewPromise;

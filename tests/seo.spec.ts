@@ -18,7 +18,13 @@ test('landing exposes crawlable showcase metadata and static SEO assets', async 
     'content',
     `${siteUrl}og-image.png`
   );
-  await expect(page.getByRole('heading', { name: 'Public Demo Facts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Public demo facts' })).toBeVisible();
+  const demoDataQuestion = page.getByRole('button', {
+    name: 'Where is public demo data stored?',
+  });
+  await expect(demoDataQuestion).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByText('Demo data stays in your browser.')).toBeHidden();
+  await demoDataQuestion.click();
   await expect(page.getByText('Demo data stays in your browser.')).toBeVisible();
 
   for (const path of [

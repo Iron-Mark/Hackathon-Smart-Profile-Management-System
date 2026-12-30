@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
-  Bot,
-  Database,
-  Download,
-  FileCheck2,
   Github,
-  GraduationCap,
-  ShieldCheck,
-  Sparkles,
-  UsersRound
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { MetricStrip } from '@/components/layout/MetricStrip'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
@@ -57,18 +54,15 @@ const publicDemoFacts = [
 const workflowSteps = [
   {
     title: 'Faculty upload',
-    description: 'Use generated sample credentials to test validation, OCR fallback, and classification.',
-    icon: FileCheck2,
+    description: 'Add a generated credential sample.',
   },
   {
     title: 'Admin review',
-    description: 'Open previews, approve or return documents, and keep an audit trail in demo storage.',
-    icon: ShieldCheck,
+    description: 'Approve or return the document.',
   },
   {
     title: 'Profile proof',
-    description: 'Turn approved records into a faculty profile and biography draft for showcase review.',
-    icon: GraduationCap,
+    description: 'Build a faculty profile from approved records.',
   },
 ]
 
@@ -76,34 +70,29 @@ const sampleDocuments = [
   {
     title: 'Certificate',
     fileName: 'sample-certificate.svg',
-    description: 'Generated training certificate for the upload and approval flow.',
   },
   {
     title: 'Transcript',
     fileName: 'sample-transcript.svg',
-    description: 'Generated academic transcript for document classification testing.',
   },
   {
     title: 'Diploma',
     fileName: 'sample-diploma.svg',
-    description: 'Generated diploma seed record used by the admin review queue.',
   },
   {
     title: 'Faculty CV',
     fileName: 'sample-cv.svg',
-    description: 'Generated CV summary for profile-building demo data.',
   },
   {
     title: 'Research Summary',
     fileName: 'sample-research-summary.svg',
-    description: 'Generated publication summary for credential reporting.',
   },
 ]
 
 const reviewerStats = [
-  { label: 'Seeded roles', value: '2', icon: UsersRound },
-  { label: 'Sample credential types', value: '5', icon: FileCheck2 },
-  { label: 'Private services required', value: '0', icon: Database },
+  { label: 'Seeded roles', value: '2' },
+  { label: 'Sample credential types', value: '5' },
+  { label: 'Private services required', value: '0' },
 ]
 
 export default function Landing() {
@@ -112,7 +101,7 @@ export default function Landing() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
-      <section className="relative flex min-h-[86dvh] items-center bg-hero px-5 py-16 text-hero-foreground sm:px-8 lg:px-12">
+      <section className="relative flex min-h-[min(86dvh,54rem)] items-center bg-hero px-5 py-16 text-hero-foreground sm:px-8 lg:px-12">
         <div className="relative mx-auto grid w-full max-w-7xl gap-10">
           <nav aria-label="Public demo navigation" className="flex flex-wrap items-center justify-between gap-4">
             <Link to="/" className="inline-flex min-h-11 items-center gap-3 rounded-md text-sm font-semibold text-hero-foreground">
@@ -123,9 +112,6 @@ export default function Landing() {
               <ThemeToggle className="text-hero-foreground hover:bg-hero-foreground/15 hover:text-hero-foreground" />
               <Button asChild variant="secondary" size="sm">
                 <Link to="/auth/login">Sign in</Link>
-              </Button>
-              <Button asChild size="sm" className="bg-hero-foreground text-hero hover:bg-hero-foreground/90">
-                <Link to="/auth/login?demo=faculty">Demo</Link>
               </Button>
             </div>
           </nav>
@@ -138,45 +124,29 @@ export default function Landing() {
               CCIS Smart Faculty Profile Management System
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-hero-foreground/85 sm:text-lg">
-              A restored 7th CCIS Hackathon demo for faculty credential intake,
-              admin review, and profile proofing. Reviewers can use seeded accounts
-              and generated sample files without private backend or OpenAI credentials.
+              A public demo for faculty credential review. Try seeded accounts with
+              fictional sample files; no backend setup is needed.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg" className="min-h-11 bg-hero-foreground text-hero hover:bg-hero-foreground/90">
                 <Link to="/auth/login?demo=faculty">
-                  <Sparkles className="h-4 w-4" />
                   Start demo
                 </Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary" className="min-h-11">
-                <Link to="/auth/login">Login</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="min-h-11 border-hero-foreground/40 bg-hero-foreground/10 text-hero-foreground hover:bg-hero-foreground/20 hover:text-hero-foreground">
                 <Link to="/auth/register">Register</Link>
               </Button>
             </div>
-            <div className="mt-7 flex flex-wrap gap-3 text-sm text-hero-foreground/85">
-              <a href={samplePath('sample-certificate.svg')} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-hero-foreground/30 bg-hero-foreground/10 px-3 hover:bg-hero-foreground/20">
-                <Download className="h-4 w-4" />
-                Download sample certificate
-              </a>
-              <a href={samplePath('sample-transcript.svg')} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-hero-foreground/30 bg-hero-foreground/10 px-3 hover:bg-hero-foreground/20">
-                <Download className="h-4 w-4" />
-                Download sample transcript
-              </a>
-            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-border bg-background px-5 py-10 sm:px-8 lg:px-12">
+      <section className="bg-background px-5 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <MetricStrip
             items={reviewerStats.map((stat) => ({
               label: stat.label,
               value: stat.value,
-              icon: stat.icon,
             }))}
           />
         </div>
@@ -185,31 +155,23 @@ export default function Landing() {
       <section className="bg-background px-5 py-16 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 max-w-3xl">
-            <Badge variant="outline" className="mb-3">Demo workflow</Badge>
-            <h2 className="text-3xl font-bold tracking-normal">A complete reviewer path, not a static mockup</h2>
+            <h2 className="text-3xl font-bold tracking-normal">From upload to faculty profile</h2>
             <p className="mt-3 text-muted-foreground">
-              The public build uses seeded browser-local data so reviewers can test the
-              upload, approval, preview, and profile-building flow end to end.
+              Try document review and profile building with fictional demo data.
             </p>
           </div>
-          <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border">
-            {workflowSteps.map((step, index) => {
-              const Icon = step.icon
-              return (
-                <li key={step.title} className="flex gap-4 px-5 py-5 sm:gap-6">
-                  <span className="w-10 shrink-0 text-2xl font-semibold tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success/15 text-success">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
-                  </div>
-                </li>
-              )
-            })}
+          <ol className="divide-y divide-border">
+            {workflowSteps.map((step, index) => (
+              <li key={step.title} className="flex gap-4 py-5 sm:gap-6">
+                <span className="w-8 shrink-0 text-lg font-semibold tabular-nums text-muted-foreground">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="font-semibold">{step.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
@@ -218,21 +180,13 @@ export default function Landing() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <Badge variant="outline" className="mb-3">Generated sample assets</Badge>
-              <h2 className="text-3xl font-bold tracking-normal">Sample files reviewers can safely use</h2>
+              <h2 className="text-3xl font-bold tracking-normal">Sample files</h2>
               <p className="mt-3 text-muted-foreground">
-                These generated credentials are intentionally fictional. They keep the
-                demo safe while still exercising the upload and approval workflow.
+                Fictional documents for testing upload and review.
               </p>
             </div>
-            <Button asChild variant="outline">
-              <a href={samplePath('sample-certificate.svg')}>
-                <Download className="h-4 w-4" />
-                Download certificate
-              </a>
-            </Button>
           </div>
-          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+          <ul className="divide-y divide-border">
             {sampleDocuments.map((document) => (
               <li key={document.fileName} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
                 <img
@@ -243,11 +197,9 @@ export default function Landing() {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{document.title}</p>
-                  <p className="text-sm text-muted-foreground">{document.description}</p>
                 </div>
-                <a className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:text-primary/80" href={samplePath(document.fileName)}>
-                  Open sample
-                  <ArrowRight className="h-4 w-4" />
+                <a className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary/80" href={samplePath(document.fileName)} download={document.fileName}>
+                  Download sample {document.title.toLowerCase()}
                 </a>
               </li>
             ))}
@@ -258,26 +210,24 @@ export default function Landing() {
       <section className="bg-background px-5 py-16 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 max-w-3xl">
-            <Badge className="mb-3 border-info/30 bg-info/15 text-info">AEO and GEO sources</Badge>
-            <h2 className="text-3xl font-bold tracking-normal">Public Demo Facts</h2>
-            <p className="mt-3 text-muted-foreground">
-              Concise project facts for reviewers, search snippets, and AI answer engines.
-              For canonical Q&A, use the public answer files linked below.
-            </p>
+            <h2 className="text-3xl font-bold tracking-normal">Public demo facts</h2>
           </div>
-          <dl className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+          <Accordion type="single" collapsible className="w-full">
             {publicDemoFacts.map((fact) => (
-              <div key={fact.question} className="px-5 py-4">
-                <dt className="text-base font-semibold">{fact.question}</dt>
-                <dd className="mt-1 text-sm leading-6 text-muted-foreground">{fact.answer}</dd>
-              </div>
+              <AccordionItem key={fact.question} value={fact.question} className="border-border">
+                <AccordionTrigger className="py-4 text-left text-base font-medium hover:no-underline">
+                  {fact.question}
+                </AccordionTrigger>
+                <AccordionContent className="max-w-[65ch] text-muted-foreground leading-6">
+                  {fact.answer}
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </dl>
+          </Accordion>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild variant="secondary">
               <a href={assetPath('answers.md')}>
-                <Bot className="h-4 w-4" />
-                Answer-engine facts
+                Project facts
               </a>
             </Button>
             <Button asChild variant="outline">
