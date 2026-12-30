@@ -25,13 +25,6 @@ const ratingLabel: Record<VitalSnapshot['rating'], string> = {
   poor: 'poor',
 };
 
-const buttonBadgeClass: Record<VitalSnapshot['rating'] | 'collecting', string> = {
-  collecting: 'border-border bg-muted text-muted-foreground',
-  good: 'border-success/40 bg-success/15 text-success',
-  'needs-improvement': 'border-warning/40 bg-warning/15 text-warning',
-  poor: 'border-destructive/40 bg-destructive/15 text-destructive',
-};
-
 export function WebVitalsPanel() {
   const statusId = useId();
   const [open, setOpen] = useState(false);
@@ -91,11 +84,14 @@ export function WebVitalsPanel() {
   if (!isDemoBackendEnabled()) return null;
 
   const panel = (
-    <div className="pointer-events-none fixed right-4 z-[60] flex flex-col items-end gap-2" style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+    <div
+      className="pointer-events-none flex w-full flex-col items-end gap-2 p-4 lg:fixed lg:right-4 lg:z-[60] lg:w-auto lg:p-0"
+      style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+    >
       {open && (
         <section
           aria-label="Web Vitals panel"
-          className="pointer-events-auto w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg sm:w-72"
+          className="pointer-events-auto w-[calc(100vw-2rem)] rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg lg:w-72"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
@@ -143,18 +139,16 @@ export function WebVitalsPanel() {
       <Button
         type="button"
         size="sm"
-        className="pointer-events-auto relative h-11 w-11 rounded-full p-0 shadow-lg sm:h-9 sm:w-auto sm:rounded-md sm:px-3"
-        aria-label="Web Vitals"
+        className="pointer-events-auto relative h-11 w-11 rounded-full p-0 shadow-lg lg:h-9 lg:w-auto lg:rounded-md lg:px-3"
         aria-expanded={open}
         aria-describedby={statusId}
         title={`Web Vitals: ${buttonStatus}`}
         onClick={() => setOpen((current) => !current)}
       >
-        <Activity className="h-4 w-4 sm:mr-2" />
-        <span className="sr-only sm:not-sr-only">Web Vitals</span>
+        <Activity className="h-4 w-4 lg:mr-2" />
+        <span className="sr-only lg:not-sr-only">Web Vitals</span>
         <span
-          aria-hidden="true"
-          className={`absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border px-1 text-[10px] font-semibold tabular-nums sm:static sm:ml-2 sm:h-auto sm:min-w-0 sm:px-1.5 sm:text-[11px] ${buttonBadgeClass[worstRating]}`}
+          className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-primary-foreground/50 bg-primary-foreground px-1 text-[10px] font-semibold tabular-nums text-primary lg:static lg:ml-2 lg:h-auto lg:min-w-0 lg:px-1.5 lg:text-[11px]"
         >
           {metricCount}/{metricOrder.length}
         </span>

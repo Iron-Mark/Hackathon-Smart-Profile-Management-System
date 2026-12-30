@@ -14,7 +14,7 @@ import determineDocumentTypeAndUpload from '@/tools/determineDocumentTypeAndUplo
 import getFromDatabase from '@/tools/database/getFromDatabase'
 import { useUserId } from '@/hooks/use-userId'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import { Bell, CalendarClock, CheckCircle2, Download, FileCheck2, FileStack, Sparkles } from 'lucide-react'
+import { Download } from 'lucide-react'
 
 interface FacultyDashboardProps {
   children?: ReactNode
@@ -162,7 +162,7 @@ export default function FacultyDashboard ({ children }: FacultyDashboardProps) {
           <PageHeader
             kicker="Faculty workspace"
             title={isLoading ? <Skeleton className="h-9 w-64" /> : `Welcome, ${name}`}
-            description="Track your records, sample uploads, and profile readiness in one browser-local demo workspace."
+            description="Upload and track your credentials."
             actions={
               <>
                 <Button asChild variant="outline" size="sm">
@@ -183,16 +183,15 @@ export default function FacultyDashboard ({ children }: FacultyDashboardProps) {
 
           <MetricStrip
             items={[
-              { label: 'Profile Completion', value: metricValue(`${completion}%`), hint: 'Profile sections with data', icon: CheckCircle2, tone: 'success' },
-              { label: 'Pending Approvals', value: metricValue(pendingCount), hint: 'Credentials awaiting admin review', icon: FileStack, tone: 'warning' },
-              { label: 'Notifications', value: metricValue(notificationsCount), hint: 'Reviewed credential updates', icon: Bell, tone: 'info' },
-              { label: 'Upcoming Deadlines', value: metricValue('3'), hint: 'Demo compliance reminders', icon: CalendarClock, tone: 'destructive' },
+              { label: 'Profile Completion', value: metricValue(`${completion}%`) },
+              { label: 'Pending Approvals', value: metricValue(pendingCount) },
+              { label: 'Notifications', value: metricValue(notificationsCount) },
             ]}
           />
 
           <Section
             title="Smart upload"
-            description="Upload generated sample credentials and let the demo classify and queue them for review."
+            description="Choose a credential file to submit for review."
           >
             <Notice tone="warning">
               Use sample files only. Public demo uploads stay in this browser and are meant for showcase testing.
@@ -206,19 +205,17 @@ export default function FacultyDashboard ({ children }: FacultyDashboardProps) {
             />
 
             {uploadResults.length > 0 && (
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+              <ul className="divide-y divide-border">
                 {uploadResults.map((result, index) => (
                   <li key={`${result.fileName}-${index}`} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-                    <FileCheck2 className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{result.fileName}</p>
                       <Progress value={result.progress} className="mt-2 h-1.5" />
                     </div>
                     <div className="shrink-0 text-sm">
                       {result.status === 'uploaded' && result.documentType ? (
-                        <span className="inline-flex items-center gap-1.5 text-success">
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Type: {result.documentType}
+                        <span className="text-success">
+                          Classified as {result.documentType}
                         </span>
                       ) : result.status === 'failed' ? (
                         <span className="text-destructive">Upload failed. Check the file and try again.</span>

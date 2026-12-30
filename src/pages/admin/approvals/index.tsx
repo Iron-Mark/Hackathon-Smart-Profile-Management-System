@@ -5,14 +5,6 @@ import { Surface } from "@/components/layout/Section";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import getFromDatabase from "@/tools/database/getFromDatabase";
 import updateDatabase from "@/tools/database/updateDatabase";
 import getFileFromFolder from "@/tools/buckets/getFileFromFolder";
@@ -95,110 +87,108 @@ export default function AdminApprovalsPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        kicker="Reviewer workspace"
-        title="Approval Management"
-        description="Preview, approve, or return faculty credential submissions."
-      />
-
+      <PageHeader title="Approvals" />
       <Surface>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Faculty Name</TableHead>
-                        <TableHead>Document Type</TableHead>
-                        <TableHead>File Name</TableHead>
-                        <TableHead>Date Submitted</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {isLoading ? (
-                         Array.from({ length: 5 }).map((_, i) => (
-                          <TableRow key={i}>
-                            <TableCell className="py-4"><Skeleton className="h-4 w-32" /></TableCell>
-                            <TableCell className="py-4"><Skeleton className="h-4 w-40" /></TableCell>
-                            <TableCell className="py-4"><Skeleton className="h-4 w-40" /></TableCell>
-                            <TableCell className="py-4"><Skeleton className="h-4 w-24" /></TableCell>
-                            <TableCell className="py-4"><Skeleton className="h-4 w-20" /></TableCell>
-                            <TableCell className="py-4 text-right">
-                              <Skeleton className="ml-auto h-8 w-24" />
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      ) : (
-                        submissions.map((submission) => (
-                          <TableRow
-                            key={submission.id}
-                          >
-                            <TableCell>{submission.facultyName}</TableCell>
-                            <TableCell>{submission.document_type}</TableCell>
-                            <TableCell>{submission.file_name}</TableCell>
-                            <TableCell>
-                              {new Date(submission.submitted_at).toLocaleDateString()}
-                            </TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  submission.status === "Pending"
-                                    ? "secondary"
-                                    : submission.status === "Approved"
-                                    ? "default"
-                                    : "destructive"
-                                }
-                              >
-                                {submission.status}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {submission.status === "Pending" && (
-                                <>
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    className="mr-2 bg-success text-success-foreground hover:bg-success/90"
-                                    onClick={() => handleAction(submission.id, "Approved")}
-                                  >
-                                    Approve
-                                  </Button>
-                                  <Button
-                                    variant="destructive"
-                                    size="sm"
-                                    onClick={() => handleAction(submission.id, "Returned")}
-                                  >
-                                    Return
-                                  </Button>
-                                </>
-                              )}
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="ml-2"
-                                onClick={async () => {
-                                  const url = await getFileFromFolder({
-                                    bucketName: 'pictures-and-documents',
-                                    fileName: submission.file_name,
-                                    type: submission.document_type,
-                                    userId: submission.user_id,
-                                  });
-                                  if (url) window.open(url, '_blank', 'noopener,noreferrer');
-                                  else toast.error('Could not retrieve file URL');
-                                }}
-                              >
-                                View
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                {!isLoading && submissions.length === 0 && (
-                  <p className="text-center text-muted-foreground py-4">
-                    No submissions found.
+        {isLoading ? (
+          <ul aria-label="Loading submissions" className="divide-y divide-border">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <li
+                key={index}
+                className="flex flex-col gap-3 p-4 sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(10rem,0.7fr)_auto] sm:items-center sm:px-5"
+              >
+                <div className="min-w-0 space-y-2">
+                  <Skeleton className="h-4 w-48 max-w-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+                <Skeleton className="h-6 w-28" />
+                <Skeleton className="h-11 w-52 max-w-full" />
+              </li>
+            ))}
+          </ul>
+        ) : submissions.length > 0 ? (
+          <ul aria-label="Submission queue" className="divide-y divide-border">
+            {submissions.map((submission) => (
+              <li
+                key={submission.id}
+                className="flex flex-col gap-3 p-4 sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(10rem,0.7fr)_auto] sm:items-center sm:px-5"
+              >
+                <div className="min-w-0">
+                  <p className="break-words font-medium" title={submission.file_name}>
+                    {submission.file_name}
                   </p>
-                )}
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {submission.facultyName}
+                    <span aria-hidden="true"> / </span>
+                    {submission.document_type}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Badge
+                    variant={
+                      submission.status === "Pending"
+                        ? "secondary"
+                        : submission.status === "Approved"
+                          ? "default"
+                          : "destructive"
+                    }
+                  >
+                    {submission.status}
+                  </Badge>
+                  <time
+                    className="text-sm text-muted-foreground"
+                    dateTime={submission.submitted_at}
+                  >
+                    <span className="sr-only">Submitted </span>
+                    {new Date(submission.submitted_at).toLocaleDateString()}
+                  </time>
+                </div>
+                <div className="flex flex-wrap gap-2 sm:justify-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11"
+                    onClick={async () => {
+                      const url = await getFileFromFolder({
+                        bucketName: "pictures-and-documents",
+                        fileName: submission.file_name,
+                        type: submission.document_type,
+                        userId: submission.user_id,
+                      });
+                      if (url) window.open(url, "_blank", "noopener,noreferrer");
+                      else toast.error("Could not retrieve file URL");
+                    }}
+                  >
+                    View
+                  </Button>
+                  {submission.status === "Pending" && (
+                    <>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="min-h-11 bg-success text-success-foreground hover:bg-success/90"
+                        onClick={() => handleAction(submission.id, "Approved")}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="min-h-11"
+                        onClick={() => handleAction(submission.id, "Returned")}
+                      >
+                        Return
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-4 py-8 text-center text-muted-foreground">
+            No submissions yet.
+          </p>
+        )}
       </Surface>
     </PageShell>
   );

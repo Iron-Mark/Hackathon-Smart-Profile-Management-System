@@ -14,6 +14,10 @@ test('renders Landing page with title', () => {
   )
   
   expect(screen.getByText(/CCIS Smart Faculty Profile Management System/i)).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Register' })).toBeInTheDocument()
+  expect(
+    screen.getByRole('button', { name: 'Where is public demo data stored?' })
+  ).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByText(/Demo data stays in your browser/)).not.toBeInTheDocument()
 })

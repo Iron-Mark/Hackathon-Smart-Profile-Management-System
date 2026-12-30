@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { appRoute, appRoutePattern } from './helpers'
 
 function webVitalsButton (page: import('@playwright/test').Page) {
-  return page.getByRole('button', { name: 'Web Vitals', exact: true })
+  return page.getByRole('button', { name: /^Web Vitals/ })
 }
 
 test('landing Web Vitals button opens live metrics in the lower right', async ({ page }) => {

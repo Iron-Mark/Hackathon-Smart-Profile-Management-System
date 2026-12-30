@@ -72,9 +72,9 @@ test('unknown routes render the 404 page and return home', async ({ page }) => {
 
 test('landing public facts and crawler files are reachable', async ({ page, request }) => {
   await page.goto(appRoute('/'))
-  await expect(page.getByRole('heading', { name: 'Public Demo Facts' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Public demo facts' })).toBeVisible()
 
-  const answersHref = await page.getByRole('link', { name: 'Answer-engine facts' }).getAttribute('href')
+  const answersHref = await page.getByRole('link', { name: 'Project facts' }).getAttribute('href')
   expect(answersHref).toContain('answers.md')
   expect((await request.get(answersHref!)).ok()).toBe(true)
 
@@ -82,8 +82,8 @@ test('landing public facts and crawler files are reachable', async ({ page, requ
   expect(llmsHref).toContain('llms.txt')
   expect((await request.get(llmsHref!)).ok()).toBe(true)
 
-  const openSample = page.getByRole('link', { name: 'Open sample' }).first()
-  const sampleHref = await openSample.getAttribute('href')
+  const sampleDownload = page.getByRole('link', { name: 'Download sample certificate' })
+  const sampleHref = await sampleDownload.getAttribute('href')
   expect(sampleHref).toContain('/demo-samples/')
   expect((await request.get(sampleHref!)).ok()).toBe(true)
 })
@@ -137,11 +137,14 @@ test('admin can return a credential and faculty sees Returned', async ({ page })
       buffer: Buffer.from('return me'),
     })
   await page.getByRole('button', { name: 'Submit files' }).click()
-  await expect(page.getByText('Type: Certificates')).toBeVisible()
+  await expect(page.getByText('Classified as Certificates')).toBeVisible()
 
   await signInAsAdmin(page)
   await page.goto(appRoute('/admin/approvals'))
-  const uploadedRow = page.locator('tr', { hasText: 'return-me-certificate.png' })
+  const uploadedRow = page
+    .getByRole('list', { name: 'Submission queue' })
+    .getByRole('listitem')
+    .filter({ hasText: 'return-me-certificate.png' })
   await expect(uploadedRow).toContainText('Pending')
   await uploadedRow.getByRole('button', { name: 'Return' }).click()
   await expect(uploadedRow).toContainText('Returned')
@@ -301,7 +304,7 @@ test('additional seeded faculty can sign in and update profile media', async ({ 
   await expect(page.getByRole('heading', { name: /Welcome, Prof\. Daniel Reyes/i })).toBeVisible()
 
   await page.goto(appRoute('/faculty/profile'))
-  await page.locator('input[accept="image/*"]').nth(1).setInputFiles({
+  await page.getByLabel('Choose a profile photo').setInputFiles({
     name: 'avatar.png',
     mimeType: 'image/png',
     buffer: Buffer.from('avatar'),
