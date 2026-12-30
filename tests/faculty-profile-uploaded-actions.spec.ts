@@ -8,6 +8,20 @@ async function signInAsFaculty (page: import('@playwright/test').Page) {
   await expect(page).toHaveURL(appRoutePattern('/faculty/dashboard'))
 }
 
+test('faculty profile image actions are visible without hover on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signInAsFaculty(page)
+  await page.goto(appRoute('/faculty/profile'))
+
+  await expect(page.getByRole('button', { name: 'Add photo' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add cover' })).toBeVisible()
+
+  const overflow = await page.evaluate(() => {
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth
+  })
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+
 test('faculty profile education add and edit dialogs save and close cleanly', async ({ page }) => {
   await signInAsFaculty(page)
   await page.goto(appRoute('/faculty/profile'))

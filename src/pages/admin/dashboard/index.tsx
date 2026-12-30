@@ -19,7 +19,7 @@ import { useState, useEffect, useMemo } from "react";
 import getFromDatabase from "@/tools/database/getFromDatabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocumentTitle } from "@/hooks/use-document-title";
-import { ClipboardCheck, Download, FileStack, Search, UsersRound, Activity } from "lucide-react";
+import { Download, Search } from "lucide-react";
 
 interface AccountRow extends Record<string, unknown> {
   id: string;
@@ -178,7 +178,7 @@ export default function AdminDashboard() {
       <PageHeader
         kicker="Reviewer workspace"
         title="Admin Dashboard"
-        description="Monitor browser-local demo submissions, credential mix, and reviewer activity from one place."
+        description="Review credentials and account activity."
         actions={
           <Button onClick={handleExportCSV}>
             <Download className="h-4 w-4" />
@@ -189,21 +189,15 @@ export default function AdminDashboard() {
 
       <MetricStrip
         items={[
-          { label: 'Total Users', value: metricValue(usersCount), hint: 'Seeded and browser-local accounts', icon: UsersRound, tone: 'info' },
-          { label: 'Active Sessions (24h)', value: metricValue(activeSessions), hint: 'Recent seeded login activity', icon: Activity, tone: 'success' },
-          { label: 'Pending Approvals', value: metricValue(pendingApprovals), hint: 'Credentials waiting for review', icon: ClipboardCheck, tone: 'warning' },
+          { label: 'Total Users', value: metricValue(usersCount) },
+          { label: 'Active Sessions (24h)', value: metricValue(activeSessions) },
+          { label: 'Pending Approvals', value: metricValue(pendingApprovals) },
         ]}
       />
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section
-          title={
-            <span className="inline-flex items-center gap-2">
-              <FileStack className="h-5 w-5" />
-              Documents Uploaded (Last 7 Days)
-            </span>
-          }
-          description="Demo submissions grouped by day"
+          title="Uploads in the last 7 days"
         >
           <Surface className="h-[300px] p-4 text-muted-foreground">
             {isLoading ? <Skeleton className="h-full w-full" /> : (
@@ -222,7 +216,6 @@ export default function AdminDashboard() {
 
         <Section
           title="Document Categories"
-          description="Credential types in the browser-local queue"
         >
           <Surface className="h-[300px] p-4 text-muted-foreground">
             {isLoading ? <Skeleton className="h-full w-full" /> : (
@@ -234,7 +227,7 @@ export default function AdminDashboard() {
                     cy="50%"
                     innerRadius={60}
                     outerRadius={80}
-                    fill="#8884d8"
+                    fill="var(--info)"
                     paddingAngle={5}
                     dataKey="value"
                     label={{ fill: 'currentColor' }}
@@ -259,8 +252,7 @@ export default function AdminDashboard() {
 
       <Section
         className="mt-8"
-        title="Recent Submissions for Approval"
-        description="Search pending demo records before opening Approvals."
+        title="Pending submissions"
         actions={
           <label className="relative block w-full md:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

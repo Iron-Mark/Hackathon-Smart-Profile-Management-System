@@ -1,15 +1,12 @@
-// src/pages/faculty/profile/ProfileHeader.tsx
-import React, { useState, useRef, useEffect } from 'react'
-import { CameraIcon } from 'lucide-react' // Using CameraIcon
+import React, { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import getFileFromFolder from '@/tools/buckets/getFileFromFolder'
 import getFromDatabase from '@/tools/database/getFromDatabase'
 
 interface ProfileHeaderProps {
-  bannerImageUrl?: string | null
-  profileImageUrl?: string | null
-  onProfileImageUpload?: (file: File) => void
-  onBannerImageUpload?: (file: File) => void
-  className?: string // Added className prop
+  onProfileImageUpload?: (file: File) => void | Promise<void>
+  onBannerImageUpload?: (file: File) => void | Promise<void>
+  className?: string
   userId: string
 }
 
@@ -32,41 +29,43 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
     async function getData () {
       if (!userId) return
       try {
-        const profileImage = await getFileFromFolder({
-          bucketName: 'pictures-and-documents',
-          type: 'Profile Picture',
-          fileName: 'profile-picture',
-          userId: userId
-        })
-        const bannerImage = await getFileFromFolder({
-          bucketName: 'pictures-and-documents',
-          type: 'Banner Picture',
-          fileName: 'banner-picture',
-          userId: userId
-        })
-        const name = await getFromDatabase({
-          table: 'account_details',
-          column: 'name',
-          getAll: false,
-          match: { id: userId }
-        })
+        const [profileImage, bannerImage, name, email] = await Promise.all([
+          getFileFromFolder({
+            bucketName: 'pictures-and-documents',
+            type: 'Profile Picture',
+            fileName: 'profile-picture',
+            userId
+          }),
+          getFileFromFolder({
+            bucketName: 'pictures-and-documents',
+            type: 'Banner Picture',
+            fileName: 'banner-picture',
+            userId
+          }),
+          getFromDatabase({
+            table: 'account_details',
+            column: 'name',
+            getAll: false,
+            match: { id: userId }
+          }),
+          getFromDatabase({
+            table: 'account_details',
+            column: 'email',
+            getAll: false,
+            match: { id: userId }
+          })
+        ])
 
-        const email = await getFromDatabase({
-          table: 'account_details',
-          column: 'email',
-          getAll: false,
-          match: { id: userId }
-        })
         if (isMounted) {
           setUserData({
-            name: name[0]?.name || '', // Use logical OR (||) for fallback
-            email: email[0]?.email || '' // Use logical OR (||) for fallback
+            name: name[0]?.name || '',
+            email: email[0]?.email || ''
           })
           setProfileImageUrl(profileImage)
           setBannerImageUrl(bannerImage)
         }
       } catch (error) {
-        console.error('Error fetching images:', error)
+        console.error('Error fetching profile:', error)
       }
     }
 
@@ -80,107 +79,124 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   const profileImageInputRef = useRef<HTMLInputElement>(null)
   const bannerImageInputRef = useRef<HTMLInputElement>(null)
 
-  // Update the handleImageChange function to remove the overlay when an image is uploaded
   const handleImageChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
     setImagePreview: React.Dispatch<React.SetStateAction<string | null>>,
-    uploadCallback?: (file: File) => void
+    uploadCallback: ((file: File) => void | Promise<void>) | undefined,
+    errorMessage: string
   ) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    if (!file) return
 
-      if (uploadCallback) {
-        try {
-          // Call the upload callback to handle the file upload
-          await uploadCallback(file)
-
-          // Remove the overlay by setting the preview state
-          setImagePreview(reader.result as string)
-        } catch (error) {
-          console.error('Error uploading image:', error)
+    try {
+      const preview = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          if (typeof reader.result === 'string') resolve(reader.result)
+          else reject(new Error('Could not read the selected image'))
         }
-      }
+        reader.onerror = () => reject(reader.error ?? new Error('Could not read the selected image'))
+        reader.readAsDataURL(file)
+      })
+
+      await uploadCallback?.(file)
+      setImagePreview(preview)
+    } catch (error) {
+      console.error('Error uploading profile image:', error)
+      toast.error(errorMessage)
+    } finally {
+      input.value = ''
     }
   }
 
+  const initials = userData.name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part.charAt(0))
+    .join('')
+    .toUpperCase()
+
+  const uploadButtonClassName =
+    'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
   return (
-    <div className={`w-full max-w-4xl mx-auto ${className}`}>
-      {/* Profile Banner */}
-      <div
-        className='group relative  bg-gradient-to-r from-green-500 to-emerald-600 w-full h-40 md:h-48 rounded-t-md shadow-md cursor-pointer'
-        onClick={() => bannerImageInputRef.current?.click()}
-      >
-        {bannerImageUrl ? (
+    <div className={`w-full max-w-4xl mx-auto ${className ?? ''}`}>
+      {bannerImageUrl && (
+        <div className='mb-5 h-24 overflow-hidden rounded-md bg-muted sm:h-32'>
           <img
             src={bannerImageUrl}
-            alt='Profile Banner'
-            className='object-cover w-full h-full rounded-t-md'
+            alt='Profile cover photo'
+            className='h-full w-full object-cover'
           />
-        ) : (
-          <div className='absolute inset-0 flex items-center justify-center bg-muted/70 rounded-t-md'>
-            <span className='text-sm text-foreground'>Upload Cover Photo</span>
-          </div>
-        )}
-        <div className='absolute inset-0 bg-black/25 bg-opacity-0 group-hover:bg-opacity-30 flex items-center justify-center transition-opacity duration-300 rounded-t-md'>
-          <CameraIcon className='w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
         </div>
-        <input
-          type='file'
-          ref={bannerImageInputRef}
-          accept='image/*'
-          onChange={e =>
-            handleImageChange(e, setBannerImageUrl, onBannerImageUpload)
-          }
-          className='hidden'
-        />
-      </div>
+      )}
 
-      <div className='bg-card text-card-foreground p-4 sm:p-6 rounded-b-md shadow-md z-10 mt-6 w-full'>
-        {/* Profile Pic and Basic Info */}
-        <div className='flex flex-col sm:flex-row items-center sm:items-end -mt-16 sm:-mt-20'>
-          <div
-            className='group relative rounded-full h-24 w-24 md:h-32 md:w-32 bg-muted overflow-hidden border-4 border-card shadow-lg cursor-pointer'
-            onClick={() => profileImageInputRef.current?.click()}
-          >
+      <section className='flex flex-col gap-4 sm:flex-row sm:items-center'>
+        <div className='flex min-w-0 items-center gap-4'>
+          <div className='flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xl font-semibold text-muted-foreground sm:h-24 sm:w-24'>
             {profileImageUrl ? (
               <img
                 src={profileImageUrl}
-                alt='Profile Pic'
-                className='object-cover w-full h-full'
+                alt='Profile photo'
+                className='h-full w-full object-cover'
               />
             ) : (
-              <div className='absolute inset-0 flex items-center justify-center bg-muted text-foreground'>
-                <span className='text-xs'>No Image</span>
-              </div>
+              <span aria-hidden='true'>{initials || 'P'}</span>
             )}
-            <div className='absolute inset-0 hover:bg-black/50 bg-opacity-0 group-hover:bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300'>
-              <CameraIcon className='w-6 h-6 md:w-8 md:h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-            </div>
-            <input
-              type='file'
-              ref={profileImageInputRef}
-              accept='image/*'
-              onChange={e =>
-                handleImageChange(e, setProfileImageUrl, onProfileImageUpload)
-              }
-              className='hidden'
-            />
           </div>
-          <div className='mt-4 sm:mt-0 sm:ml-6 text-center sm:text-left w-full sm:w-auto'>
-            <h1 className='text-xl sm:text-2xl md:text-3xl font-bold text-card-foreground truncate'>
-              {userData.name}
+          <div className='min-w-0'>
+            <h1 className='truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl'>
+              {userData.name || 'Your profile'}
             </h1>
-            <p className='text-sm md:text-base text-muted-foreground truncate'>
-              {userData.email}
-            </p>
+            {userData.email && (
+              <p className='mt-1 truncate text-sm text-muted-foreground'>
+                {userData.email}
+              </p>
+            )}
           </div>
         </div>
-      </div>
+
+        <div className='flex flex-wrap gap-1 sm:ml-auto'>
+          <button
+            type='button'
+            className={uploadButtonClassName}
+            onClick={() => profileImageInputRef.current?.click()}
+          >
+            {profileImageUrl ? 'Change photo' : 'Add photo'}
+          </button>
+          <button
+            type='button'
+            className={uploadButtonClassName}
+            onClick={() => bannerImageInputRef.current?.click()}
+          >
+            {bannerImageUrl ? 'Change cover' : 'Add cover'}
+          </button>
+        </div>
+      </section>
+
+      <input
+        type='file'
+        ref={profileImageInputRef}
+        accept='image/*'
+        aria-label='Choose a profile photo'
+        onChange={event =>
+          handleImageChange(event, setProfileImageUrl, onProfileImageUpload, 'Could not update profile photo')
+        }
+        className='hidden'
+      />
+      <input
+        type='file'
+        ref={bannerImageInputRef}
+        accept='image/*'
+        aria-label='Choose a cover photo'
+        onChange={event =>
+          handleImageChange(event, setBannerImageUrl, onBannerImageUpload, 'Could not update cover photo')
+        }
+        className='hidden'
+      />
     </div>
   )
 }

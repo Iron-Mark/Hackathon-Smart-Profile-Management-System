@@ -50,7 +50,7 @@ test('public landing actions resolve without 404s', async ({ page, request }) =>
   await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible();
 
   await page.goto(appRoute('/'));
-  await page.getByRole('link', { name: /^login$/i }).click();
+  await page.getByRole('link', { name: /^sign in$/i }).click();
   await expect(page).toHaveURL(/\/auth\/login$/);
 
   await page.goto(appRoute('/'));

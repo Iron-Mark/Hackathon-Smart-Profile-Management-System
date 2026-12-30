@@ -49,7 +49,7 @@ test('Web Vitals button opens real metrics reported by the collector', async () 
     </StrictMode>
   );
 
-  expect(screen.getByRole('button', { name: 'Web Vitals' })).toHaveTextContent('0/5');
+  expect(screen.getByRole('button', { name: /^Web Vitals/ })).toHaveTextContent('0/5');
 
   await waitFor(() => {
     expect(webVitalsMock.onLCP).toHaveBeenCalledTimes(1);
@@ -62,7 +62,7 @@ test('Web Vitals button opens real metrics reported by the collector', async () 
     emitMetric('onCLS', createMetric('CLS', 0.06789));
   });
 
-  const button = screen.getByRole('button', { name: 'Web Vitals' });
+  const button = screen.getByRole('button', { name: /^Web Vitals/ });
   await waitFor(() => expect(button).toHaveTextContent('2/5'));
 
   fireEvent.click(button);
