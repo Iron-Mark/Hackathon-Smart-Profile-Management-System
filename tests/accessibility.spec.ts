@@ -68,6 +68,16 @@ test('main user screens meet WCAG A/AA automated accessibility checks', async ({
     await addEducation.click()
     const educationDialog = page.getByRole('dialog', { name: 'Add Education' })
     await expect(educationDialog).toBeVisible()
+    await page.evaluate(async () => {
+      const animatedElements = document.querySelectorAll(
+        '[data-slot="dialog-overlay"], [data-slot="dialog-content"]'
+      )
+      await Promise.all(
+        [...animatedElements]
+          .flatMap(element => element.getAnimations())
+          .map(animation => animation.finished)
+      )
+    })
     await expectNoAccessibilityViolations(page, '/faculty/profile (Add Education dialog)', theme)
     await page.keyboard.press('Escape')
     await expect(educationDialog).toBeHidden()
