@@ -24,7 +24,6 @@ https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/
 - Dedicated 1200×630 Open Graph cards in `public/og/` composed from the CCIS seal and product stills, plus default `og-image.png`.
 - Marketing README stills, looping preview GIF, per-feature GIFs, and silent demo MP4.
 - Light and dark CCIS green chrome with a public theme toggle. The landing hero stays a dark branded band in both modes.
-- Local Web Vitals panel backed by the official `web-vitals` package. The Web Vitals button stays clickable above the login/register demo access panel.
 - Trusted merges into `main` dispatch **Deploy to GitHub Pages** through the Actions API so `GITHUB_TOKEN` auto-merge still publishes the demo. Branch policy permits `dev` promotions and Dependabot security branches only.
 
 ## Verification Gate

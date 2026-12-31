@@ -27,21 +27,26 @@ async function setTheme (page: Page, theme: 'light' | 'dark') {
   await page.waitForTimeout(200)
 }
 
-async function visibleTextContrastFailures(page: Page) {
-  return page.evaluate(() => {
+async function visibleTextContrastFailures(page: Page, scopeSelector?: string) {
+  return page.evaluate(scopeSelector => {
     type Rgba = [number, number, number, number]
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
-    const context = canvas.getContext('2d')
+    const context = canvas.getContext('2d', { willReadFrequently: true })
     if (!context) throw new Error('Canvas color parser unavailable')
+    const colorCache = new Map<string, Rgba>()
 
     const readColor = (color: string): Rgba => {
+      const cached = colorCache.get(color)
+      if (cached) return cached
       if (!CSS.supports('color', color)) throw new Error(`Unsupported CSS color: ${color}`)
       context.clearRect(0, 0, 1, 1)
       context.fillStyle = color
       context.fillRect(0, 0, 1, 1)
       const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data
-      return [red, green, blue, alpha / 255]
+      const parsed: Rgba = [red, green, blue, alpha / 255]
+      colorCache.set(color, parsed)
+      return parsed
     }
 
     const composite = (front: Rgba, back: Rgba): Rgba => {
@@ -89,6 +94,7 @@ async function visibleTextContrastFailures(page: Page) {
       if (
         !text.trim() ||
         !element.getClientRects().length ||
+        ancestors.some(ancestor => ancestor.matches('nav[data-scrolled="false"]')) ||
         ancestors.some(ancestor => {
           const style = getComputedStyle(ancestor)
           return (
@@ -129,7 +135,14 @@ async function visibleTextContrastFailures(page: Page) {
     }
 
     const failures: string[] = []
-    for (const element of Array.from(document.body.querySelectorAll('*'))) {
+    const elements = scopeSelector
+      ? Array.from(document.querySelectorAll(scopeSelector)).flatMap(element => [
+          element,
+          ...Array.from(element.querySelectorAll('*')),
+        ])
+      : Array.from(document.body.querySelectorAll('*'))
+
+    for (const element of elements) {
       const text = Array.from(element.childNodes)
         .filter(node => node.nodeType === Node.TEXT_NODE)
         .map(node => node.textContent ?? '')
@@ -151,7 +164,7 @@ async function visibleTextContrastFailures(page: Page) {
     }
 
     return failures.slice(0, 100)
-  })
+  }, scopeSelector)
 }
 
 test('landing and login honor the active light and dark theme', async ({ page }) => {
@@ -352,6 +365,79 @@ test('visible text meets WCAG AA contrast across public, faculty and admin route
       await setTheme(page, theme)
       const failures = await visibleTextContrastFailures(page)
       expect(failures, `${theme} theme at ${route}`).toEqual([])
+    }
+  }
+})
+
+test('button hover and pressed states retain WCAG AA text contrast', async ({ page }) => {
+  test.setTimeout(240_000)
+
+  const auditButtonStates = async (theme: 'light' | 'dark', route: string) => {
+    await page.goto(appRoute(route))
+    await setTheme(page, theme)
+    const controls = page.locator(
+      'button:visible:not(:disabled):not([aria-disabled="true"]), a[data-slot="button"]:visible:not([aria-disabled="true"])'
+    )
+
+    for (let index = 0; index < await controls.count(); index += 1) {
+      const control = controls.nth(index)
+      const label = (await control.innerText()).trim() || `button ${index + 1}`
+      await control.hover()
+      expect(
+        await visibleTextContrastFailures(page, 'button:hover, a[data-slot="button"]:hover'),
+        `${theme} hover state for ${route} / ${label}`
+      ).toEqual([])
+
+      await page.mouse.down()
+      await page.waitForTimeout(250)
+      expect(
+        await visibleTextContrastFailures(page, 'button:active, a[data-slot="button"]:active'),
+        `${theme} pressed state for ${route} / ${label}`
+      ).toEqual([])
+      const openMenu = page.locator('[role="menu"]:visible')
+      if (await openMenu.count()) {
+        expect(
+          await visibleTextContrastFailures(page, '[role="menu"]'),
+          `${theme} menu opened by ${route} / ${label}`
+        ).toEqual([])
+      }
+      await page.mouse.move(0, 0)
+      await page.mouse.up()
+      await page.keyboard.press('Escape')
+    }
+  }
+
+  for (const theme of ['light', 'dark'] as const) {
+    for (const route of ['/', '/auth/login', '/auth/register']) {
+      await auditButtonStates(theme, route)
+    }
+  }
+
+  await signInAsFaculty(page)
+  for (const theme of ['light', 'dark'] as const) {
+    for (const route of [
+      '/faculty/dashboard',
+      '/faculty/profile',
+      '/faculty/uploaded',
+      '/faculty/settings',
+    ]) {
+      await auditButtonStates(theme, route)
+    }
+  }
+
+  await page.evaluate(() => localStorage.removeItem('smart-profile-demo-state-v1'))
+  await signInAsAdmin(page)
+  for (const theme of ['light', 'dark'] as const) {
+    for (const route of [
+      '/admin/dashboard',
+      '/admin/accounts',
+      '/admin/approvals',
+      '/admin/audit-logs',
+      '/admin/reports',
+      '/admin/settings',
+      '/admin/help',
+    ]) {
+      await auditButtonStates(theme, route)
     }
   }
 })

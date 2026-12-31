@@ -17,7 +17,10 @@ test('renders Landing page with title', () => {
   expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Register' })).toBeInTheDocument()
   expect(
-    screen.getByRole('button', { name: 'Where is public demo data stored?' })
+    screen.getByRole('button', { name: 'Is this connected to official university records?' })
   ).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByText(/Demo data stays in your browser/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/This public site stores showcase data in your browser/)).not.toBeInTheDocument()
+  expect(screen.queryByText('Seeded roles')).not.toBeInTheDocument()
+  expect(screen.queryByText('Sample credential types')).not.toBeInTheDocument()
+  expect(screen.queryByText('Private services required')).not.toBeInTheDocument()
 })

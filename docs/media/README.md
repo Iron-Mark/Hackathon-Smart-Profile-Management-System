@@ -15,7 +15,6 @@ GitHub README can autoplay **GIFs**. It does not autoplay **MP4**. Keep a loopin
 | `feature-profile.gif` | Profile builder Generate AI Bio fallback copy. |
 | `feature-uploaded-files.gif` | Uploaded Files table with Pending / All filters. |
 | `feature-theme.gif` | Faculty workspace light mint chrome ↔ dark green-black chrome. |
-| `feature-web-vitals.gif` | Landing page Core Web Vitals panel (this clip keeps the overlay visible). |
 
 Product **stills** stay in [`docs/images/`](../images/). Use those when a platform wants a static frame instead of motion.
 
@@ -25,8 +24,6 @@ Product **stills** stay in [`docs/images/`](../images/). Use those when a platfo
 - **LinkedIn / X / Discord:** attach `demo.mp4`. Use `preview.gif` only if the channel prefers a loop.
 - **Pitch or hackathon booth:** play `demo.mp4` on a loop; keep stills on a backup slide.
 - **Future marketing site:** hero can use `demo.mp4` with `preview.gif` as poster/fallback. Do not hotlink GitHub blob URLs for production; copy the files into the marketing CDN.
-
-Keep Web Vitals out of every clip except `feature-web-vitals.gif`. The capture script hides that overlay automatically.
 
 ## Open Graph share cards
 
@@ -47,7 +44,6 @@ npm run docs:og
 | `public/og/profile.png` | Profile builder |
 | `public/og/admin.png` / `approvals.png` | Admin dashboard and approval queue |
 | `public/og/theme.png` | Light mint and dark green-black chrome |
-| `public/og/web-vitals.png` | Local Core Web Vitals panel |
 | `public/og/preview.png` | Demo file preview |
 
 SPA fallback HTML under `dist/auth`, `dist/faculty`, and `dist/admin` gets the matching card at build time so crawlers and unfurls do not all show the landing image.
@@ -67,7 +63,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:5173 npm run docs:media
 DOCS_MEDIA_ONLY=preview,demo npm run docs:media
 ```
 
-`DOCS_MEDIA_ONLY` is a comma-separated list of clip names: `preview`, `demo`, `upload`, `approvals`, `profile`, `theme`, `uploaded-files`, `web-vitals`.
+`DOCS_MEDIA_ONLY` is a comma-separated list of clip names: `preview`, `demo`, `upload`, `approvals`, `profile`, `theme`, `uploaded-files`.
 
 Refresh stills separately:
 

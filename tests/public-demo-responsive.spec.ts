@@ -15,13 +15,7 @@ test('public demo entry is usable on a mobile viewport', async ({ page }) => {
 
   await expect(page.getByText('Browser-local demo mode')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start demo' })).toBeVisible()
-  const webVitalsButton = page.getByRole('button', { name: 'Web Vitals' })
-  await expect(webVitalsButton).toBeVisible()
-  await expect
-    .poll(() =>
-      webVitalsButton.evaluate(button => getComputedStyle(button.parentElement!).position)
-    )
-    .toBe('static')
+  await expect(page.getByRole('button', { name: /Web Vitals/ })).toHaveCount(0)
   await expect(
     page.getByRole('heading', {
       name: /CCIS Smart Faculty Profile Management System/i

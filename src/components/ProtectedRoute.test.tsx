@@ -58,3 +58,17 @@ test('authorizes admin routes with account_details.type matched by id', async ()
   expect(mocks.select).toHaveBeenCalledWith('type');
   expect(mocks.eq).toHaveBeenCalledWith('id', 'demo-admin-1');
 });
+
+test('announces an accessible loading status while checking access', () => {
+  mocks.getUser.mockReturnValue(new Promise(() => {}));
+
+  render(
+    <MemoryRouter>
+      <ProtectedRoute>
+        <div>Faculty Shell</div>
+      </ProtectedRoute>
+    </MemoryRouter>
+  );
+
+  expect(screen.getByRole('status')).toHaveTextContent('Checking your access');
+});

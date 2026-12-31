@@ -55,18 +55,6 @@ async function setTheme (context, theme) {
   }, theme)
 }
 
-async function hideWebVitals (page) {
-  await page.addStyleTag({
-    content: [
-      '[aria-label="Web Vitals"],',
-      '[aria-label="Web Vitals panel"],',
-      '[aria-label="Close Web Vitals panel"] {',
-      '  display: none !important;',
-      '}',
-    ].join(' '),
-  })
-}
-
 async function beat (_page, ms = 700) {
   // Use a real timer so Playwright screenshots can keep firing during holds.
   await new Promise((resolve) => setTimeout(resolve, ms))
@@ -78,15 +66,14 @@ async function waitForRouteReady (page) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-async function goto (page, pathname, { hideVitals = true } = {}) {
+async function goto (page, pathname) {
   await page.goto(urlFor(pathname), { waitUntil: 'domcontentloaded' })
   await waitForRouteReady(page)
-  if (hideVitals) await hideWebVitals(page)
   await beat(page, 250)
 }
 
-async function signIn (page, role, { hideVitals = true } = {}) {
-  await goto(page, '/auth/login', { hideVitals })
+async function signIn (page, role) {
+  await goto(page, '/auth/login')
   await page.getByRole('button', { name: role === 'faculty' ? 'Faculty demo' : 'Admin demo' }).click()
   await beat(page, 250)
   await page.getByRole('button', { name: 'Login' }).click()
@@ -236,7 +223,7 @@ async function shrinkGifIfNeeded (filePath, maxMb = 3.2) {
   fs.renameSync(tempPath, filePath)
 }
 
-async function withPage (browser, { theme = 'light', hideVitals = true, reducedMotion = 'reduce' }, work) {
+async function withPage (browser, { theme = 'light', reducedMotion = 'reduce' }, work) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
     colorScheme: theme,
@@ -246,7 +233,7 @@ async function withPage (browser, { theme = 'light', hideVitals = true, reducedM
   const page = await context.newPage()
   const grabber = createGrabber(page)
   try {
-    await work(page, grabber, hideVitals)
+    await work(page, grabber)
     return await grabber.stop()
   } catch (error) {
     await grabber.stop().catch(() => {})
@@ -288,8 +275,8 @@ async function capture () {
       browser,
       'preview',
       {},
-      async (page, grabber, hideVitals) => {
-        await goto(page, '/', { hideVitals })
+      async (page, grabber) => {
+        await goto(page, '/')
         await page.getByRole('heading', { name: /CCIS Smart Faculty Profile Management System/i }).waitFor()
         grabber.resume()
         await beat(page, 1400)
@@ -297,14 +284,12 @@ async function capture () {
         await page.getByRole('link', { name: 'Start demo' }).click()
         await page.getByRole('heading', { name: 'Welcome Back' }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 1000)
         grabber.pause()
         await page.getByRole('button', { name: 'Login' }).click()
         await page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 1800)
       },
@@ -320,9 +305,9 @@ async function capture () {
       browser,
       'demo',
       {},
-      async (page, grabber, hideVitals) => {
+      async (page, grabber) => {
         const fileName = 'ccis-showcase-certificate.svg'
-        await goto(page, '/', { hideVitals })
+        await goto(page, '/')
         await page.getByRole('heading', { name: /CCIS Smart Faculty Profile Management System/i }).waitFor()
         grabber.resume()
         await beat(page, 1100)
@@ -330,30 +315,26 @@ async function capture () {
         await page.getByRole('link', { name: 'Start demo' }).click()
         await page.getByRole('heading', { name: 'Welcome Back' }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 800)
         grabber.pause()
         await page.getByRole('button', { name: 'Login' }).click()
         await page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 900)
         await uploadCertificate(page, fileName)
         await beat(page, 1100)
         grabber.pause()
-        await signIn(page, 'admin', { hideVitals })
+        await signIn(page, 'admin')
         await page.getByRole('heading', { name: 'Admin Dashboard' }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 700)
         grabber.pause()
         await page.getByRole('link', { name: 'Approvals', exact: true }).click()
         await page.getByRole('heading', { name: 'Approval Management' }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         const uploadedRow = page.locator('tr', { hasText: fileName })
         await uploadedRow.waitFor()
@@ -362,11 +343,10 @@ async function capture () {
         await uploadedRow.getByText('Approved').waitFor()
         await beat(page, 1000)
         grabber.pause()
-        await signIn(page, 'faculty', { hideVitals })
+        await signIn(page, 'faculty')
         await page.getByRole('link', { name: 'Uploaded Files' }).click()
         await page.getByRole('heading', { name: /Uploaded Files/ }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await page.locator('tr', { hasText: fileName }).getByText('Approved').waitFor()
         await beat(page, 1200)
@@ -374,7 +354,6 @@ async function capture () {
         await page.getByRole('link', { name: 'Profile' }).click()
         await page.getByText('Smart Profile Builder').waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 700)
         await page.getByRole('button', { name: 'Generate AI Bio' }).click()
@@ -392,11 +371,10 @@ async function capture () {
       browser,
       'upload',
       {},
-      async (page, grabber, hideVitals) => {
-        await signIn(page, 'faculty', { hideVitals })
+      async (page, grabber) => {
+        await signIn(page, 'faculty')
         await page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 900)
         await uploadCertificate(page, 'feature-upload-certificate.svg')
@@ -414,16 +392,15 @@ async function capture () {
       browser,
       'approvals',
       {},
-      async (page, grabber, hideVitals) => {
+      async (page, grabber) => {
         const fileName = 'feature-approvals-certificate.svg'
-        await signIn(page, 'faculty', { hideVitals })
+        await signIn(page, 'faculty')
         await page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i }).waitFor()
         await uploadCertificate(page, fileName)
-        await signIn(page, 'admin', { hideVitals })
+        await signIn(page, 'admin')
         await page.getByRole('link', { name: 'Approvals', exact: true }).click()
         await page.getByRole('heading', { name: 'Approval Management' }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         const row = page.locator('tr', { hasText: fileName }).last()
         await row.waitFor()
@@ -444,12 +421,11 @@ async function capture () {
       browser,
       'profile',
       {},
-      async (page, grabber, hideVitals) => {
-        await signIn(page, 'faculty', { hideVitals })
+      async (page, grabber) => {
+        await signIn(page, 'faculty')
         await page.getByRole('link', { name: 'Profile' }).click()
         await page.getByText('Smart Profile Builder').waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 1000)
         await page.getByRole('button', { name: 'Generate AI Bio' }).click()
@@ -468,11 +444,10 @@ async function capture () {
       browser,
       'theme',
       { reducedMotion: 'no-preference' },
-      async (page, grabber, hideVitals) => {
-        await signIn(page, 'faculty', { hideVitals })
+      async (page, grabber) => {
+        await signIn(page, 'faculty')
         await page.getByRole('heading', { name: /Welcome, Dr\. Maria Santos/i }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         const darkToggle = page.getByRole('button', { name: 'Switch to dark mode' })
         await darkToggle.waitFor()
         grabber.resume()
@@ -496,12 +471,11 @@ async function capture () {
       browser,
       'uploaded-files',
       {},
-      async (page, grabber, hideVitals) => {
-        await signIn(page, 'faculty', { hideVitals })
+      async (page, grabber) => {
+        await signIn(page, 'faculty')
         await page.getByRole('link', { name: 'Uploaded Files' }).click()
         await page.getByRole('heading', { name: /Uploaded Files/ }).waitFor()
         await waitForRouteReady(page)
-        if (hideVitals) await hideWebVitals(page)
         grabber.resume()
         await beat(page, 1000)
         await page.getByText(/Pending \(/).click()
@@ -517,26 +491,6 @@ async function capture () {
       },
     )
 
-    await recordClip(
-      browser,
-      'web-vitals',
-      { hideVitals: false },
-      async (page, grabber) => {
-        await goto(page, '/', { hideVitals: false })
-        await page.getByRole('heading', { name: /CCIS Smart Faculty Profile Management System/i }).waitFor()
-        grabber.resume()
-        await beat(page, 900)
-        await page.getByRole('button', { name: 'Web Vitals', exact: true }).click()
-        await page.getByRole('region', { name: 'Web Vitals panel' }).waitFor()
-        await beat(page, 1800)
-      },
-      async (dir) => {
-        const output = path.join(OUT_DIR, 'feature-web-vitals.gif')
-        await sequenceToGif(dir, output)
-        await shrinkGifIfNeeded(output)
-        logSize(output)
-      },
-    )
   } finally {
     await browser.close()
   }

@@ -11,7 +11,6 @@ export const PUBLIC_OG_FILES = [
   'og/theme.png',
   'og/upload.png',
   'og/uploaded-files.png',
-  'og/web-vitals.png',
   'og/workflow.png',
 ]
 
@@ -28,7 +27,6 @@ export const OG_IMAGE_ALTS = {
   'og/admin.png': 'Admin reviewer dashboard with metrics, charts, and pending submissions',
   'og/approvals.png': 'Admin approval queue with Approve, Return, and View actions',
   'og/theme.png': 'Faculty workspace in light mint and dark green-black CCIS chrome',
-  'og/web-vitals.png': 'Landing page Core Web Vitals panel showing local session metrics',
   'og/preview.png': 'Demo file preview for generated sample credentials',
 }
 

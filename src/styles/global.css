@@ -148,6 +148,175 @@
   }
 }
 
+.workflow-device-pair {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-left: 0;
+}
+
+.workflow-device-pair > .workflow-device-pair__laptop {
+  margin: 0;
+  zoom: 0.22;
+}
+
+.workflow-device-pair > .workflow-device-pair__phone {
+  align-self: center;
+  margin: 0;
+  zoom: 0.18;
+}
+
+.workflow-device-pair__screen {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.workflow-device-pair__screen--dark {
+  display: none;
+}
+
+.dark .workflow-device-pair__screen--light {
+  display: none;
+}
+
+.dark .workflow-device-pair__screen--dark {
+  display: block;
+}
+
+@media (min-width: 380px) {
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    zoom: 0.27;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    zoom: 0.22;
+  }
+}
+
+@media (min-width: 640px) {
+  .workflow-device-pair {
+    align-items: flex-end;
+    flex-direction: row;
+    gap: 2.75rem;
+    padding-left: 2.625rem;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    zoom: 0.39;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    zoom: 0.26;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1023px) {
+  .workflow-device-pair {
+    padding-left: 2.75rem;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    zoom: 0.4;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    zoom: 0.27;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .workflow-device-pair {
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding-left: 0;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    align-self: center;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) and (orientation: landscape) {
+  .workflow-device-pair {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 0 14rem;
+    position: relative;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    zoom: 0.41;
+    position: relative;
+    z-index: 1;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    zoom: 0.27;
+    align-self: auto;
+    position: absolute;
+    right: 8%;
+    top: 60rem;
+    z-index: 2;
+  }
+}
+
+@media (min-width: 1440px) and (orientation: landscape) {
+  .workflow-showcase-grid {
+    grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+  }
+
+  .workflow-device-pair {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 0 16.5rem;
+    position: relative;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    zoom: 0.49;
+    position: relative;
+    z-index: 1;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    zoom: 0.32;
+    align-self: auto;
+    position: absolute;
+    right: 8%;
+    top: 60rem;
+    z-index: 2;
+  }
+}
+
+@media (min-width: 640px) and (orientation: portrait) {
+  .workflow-device-pair {
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__laptop {
+    z-index: auto;
+  }
+
+  .workflow-device-pair > .workflow-device-pair__phone {
+    align-self: center;
+    position: static;
+    right: auto;
+    top: auto;
+    z-index: auto;
+  }
+}
+
 .danger {
   @apply flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-destructive;
 }

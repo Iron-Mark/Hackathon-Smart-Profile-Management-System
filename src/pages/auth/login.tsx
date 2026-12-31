@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import demoAccountActions from '@/tools/accounts/demoAccountActions'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -11,6 +11,7 @@ import { DemoAccessPanel } from '@/components/DemoAccessPanel'
 import { ClerkAuthPanel } from '@/components/ClerkShowcaseControls'
 import { PRIMARY_FACULTY_DEMO_ACCOUNT } from '@/lib/demoAuth'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { PasswordVisibilityToggle } from '@/components/PasswordVisibilityToggle'
 
 export default function LoginPage () {
   useDocumentTitle('Login')
@@ -160,14 +161,14 @@ export default function LoginPage () {
                 aria-describedby='password-error'
                 className='pr-12'
               />
-              <button
-                type='button'
-                onClick={() => setShowPassword(!showPassword)}
+              <PasswordVisibilityToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+                showLabel='Show password'
+                hideLabel='Hide password'
+                iconSize={16}
                 className='absolute right-2 flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground'
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+              />
             </div>
             {errors.password && (
               <p id='password-error' className='text-sm text-destructive mt-1'>
