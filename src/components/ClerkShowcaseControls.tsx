@@ -126,22 +126,24 @@ function EnabledClerkShowcaseControls() {
       <Show when='signed-out'>
         <div className='grid gap-2'>
           <SignInButton mode='modal'>
-            <button
+            <Button
               type='button'
-              className='flex min-h-11 w-full items-center gap-2 rounded-md border border-sidebar-border px-3 text-left hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+              variant='ghost'
+              className='min-h-11 w-full justify-start gap-2 rounded-md border border-sidebar-border bg-transparent px-3 text-left font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent dark:hover:text-sidebar-accent-foreground'
             >
               <KeyRound className='h-4 w-4' />
               <span>Sign in with Clerk</span>
-            </button>
+            </Button>
           </SignInButton>
           <SignUpButton mode='modal'>
-            <button
+            <Button
               type='button'
-              className='flex min-h-11 w-full items-center gap-2 rounded-md border border-sidebar-border px-3 text-left hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+              variant='ghost'
+              className='min-h-11 w-full justify-start gap-2 rounded-md border border-sidebar-border bg-transparent px-3 text-left font-normal text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent dark:hover:text-sidebar-accent-foreground'
             >
               <UserPlus className='h-4 w-4' />
               <span>Create Clerk user</span>
-            </button>
+            </Button>
           </SignUpButton>
         </div>
       </Show>

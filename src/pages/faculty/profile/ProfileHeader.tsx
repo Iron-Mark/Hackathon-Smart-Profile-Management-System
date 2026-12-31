@@ -2,12 +2,51 @@ import React, { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import getFileFromFolder from '@/tools/buckets/getFileFromFolder'
 import getFromDatabase from '@/tools/database/getFromDatabase'
+import { Button } from '@/components/ui/button'
 
 interface ProfileHeaderProps {
   onProfileImageUpload?: (file: File) => void | Promise<void>
   onBannerImageUpload?: (file: File) => void | Promise<void>
   className?: string
   userId: string
+}
+
+interface ImageUploadControlProps {
+  label: string
+  inputLabel: string
+  inputRef: React.RefObject<HTMLInputElement>
+  onChange: React.ChangeEventHandler<HTMLInputElement>
+}
+
+const uploadButtonClassName =
+  'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
+function ImageUploadControl ({
+  label,
+  inputLabel,
+  inputRef,
+  onChange
+}: ImageUploadControlProps) {
+  return (
+    <>
+      <Button
+        type='button'
+        variant='ghost'
+        className={uploadButtonClassName}
+        onClick={() => inputRef.current?.click()}
+      >
+        {label}
+      </Button>
+      <input
+        type='file'
+        ref={inputRef}
+        accept='image/*'
+        aria-label={inputLabel}
+        onChange={onChange}
+        className='hidden'
+      />
+    </>
+  )
 }
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({
@@ -119,9 +158,6 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
     .join('')
     .toUpperCase()
 
-  const uploadButtonClassName =
-    'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-
   return (
     <div className={`w-full max-w-4xl mx-auto ${className ?? ''}`}>
       {bannerImageUrl && (
@@ -160,43 +196,24 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         </div>
 
         <div className='flex flex-wrap gap-1 sm:ml-auto'>
-          <button
-            type='button'
-            className={uploadButtonClassName}
-            onClick={() => profileImageInputRef.current?.click()}
-          >
-            {profileImageUrl ? 'Change photo' : 'Add photo'}
-          </button>
-          <button
-            type='button'
-            className={uploadButtonClassName}
-            onClick={() => bannerImageInputRef.current?.click()}
-          >
-            {bannerImageUrl ? 'Change cover' : 'Add cover'}
-          </button>
+          <ImageUploadControl
+            label={profileImageUrl ? 'Change photo' : 'Add photo'}
+            inputLabel='Choose a profile photo'
+            inputRef={profileImageInputRef}
+            onChange={event =>
+              handleImageChange(event, setProfileImageUrl, onProfileImageUpload, 'Could not update profile photo')
+            }
+          />
+          <ImageUploadControl
+            label={bannerImageUrl ? 'Change cover' : 'Add cover'}
+            inputLabel='Choose a cover photo'
+            inputRef={bannerImageInputRef}
+            onChange={event =>
+              handleImageChange(event, setBannerImageUrl, onBannerImageUpload, 'Could not update cover photo')
+            }
+          />
         </div>
       </section>
-
-      <input
-        type='file'
-        ref={profileImageInputRef}
-        accept='image/*'
-        aria-label='Choose a profile photo'
-        onChange={event =>
-          handleImageChange(event, setProfileImageUrl, onProfileImageUpload, 'Could not update profile photo')
-        }
-        className='hidden'
-      />
-      <input
-        type='file'
-        ref={bannerImageInputRef}
-        accept='image/*'
-        aria-label='Choose a cover photo'
-        onChange={event =>
-          handleImageChange(event, setBannerImageUrl, onBannerImageUpload, 'Could not update cover photo')
-        }
-        className='hidden'
-      />
     </div>
   )
 }

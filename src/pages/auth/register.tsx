@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
-import { Eye, EyeOff, UserRoundPlus } from 'lucide-react'
+import { UserRoundPlus } from 'lucide-react'
 import demoAccountActions from '@/tools/accounts/demoAccountActions'
 import { DemoAccessPanel } from '@/components/DemoAccessPanel'
 import { ClerkAuthPanel } from '@/components/ClerkShowcaseControls'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { PasswordVisibilityToggle } from '@/components/PasswordVisibilityToggle'
 
 export default function RegisterPage () {
   const [email, setEmail] = useState('')
@@ -181,14 +182,14 @@ export default function RegisterPage () {
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby='password-error'
               />
-              <button
-                type='button'
-                onClick={() => setShowPassword(!showPassword)}
+              <PasswordVisibilityToggle
+                visible={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+                showLabel='Show password'
+                hideLabel='Hide password'
+                iconSize={18}
                 className='absolute right-2 top-6 flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground'
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+              />
             </div>
             {errors.password && (
               <p id='password-error' className='text-sm text-destructive mt-1'>
@@ -212,18 +213,14 @@ export default function RegisterPage () {
                 aria-invalid={Boolean(errors.confirm)}
                 aria-describedby='confirm-error'
               />
-              <button
-                type='button'
-                onClick={() => setShowConfirm(!showConfirm)}
+              <PasswordVisibilityToggle
+                visible={showConfirm}
+                onToggle={() => setShowConfirm(!showConfirm)}
+                showLabel='Show confirm password'
+                hideLabel='Hide confirm password'
+                iconSize={18}
                 className='absolute right-2 top-6 flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground'
-                aria-label={
-                  showConfirm
-                    ? 'Hide confirm password'
-                    : 'Show confirm password'
-                }
-              >
-                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+              />
             </div>
             {errors.confirm && (
               <p id='confirm-error' className='text-sm text-destructive mt-1'>

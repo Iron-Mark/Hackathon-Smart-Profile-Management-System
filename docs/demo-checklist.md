@@ -9,14 +9,13 @@ https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/
 ## Public Visitor Flow
 
 1. Open the app landing page.
-2. Confirm **Browser-local demo mode**, the public theme toggle, and the **Web Vitals** button are visible. The Web Vitals badge should show a live collected-metric count such as `0/5`, then increase as the browser reports metrics.
+2. Confirm **Browser-local demo mode** and the public theme toggle are visible.
 3. Select the theme toggle once and confirm the page switches between light mint surfaces and dark green-black chrome. The hero band should stay a dark branded green in both modes.
-4. Open the **Web Vitals** panel from the lower right and confirm it reports session metrics without a load error.
-5. Select Register.
-6. Create a faculty account with any valid email address and a password with letters and numbers.
-7. Sign in and confirm the faculty dashboard opens.
-8. Confirm the upload area reminds visitors to use sample files only.
-9. Upload a sample credential image from `public/demo-samples`.
+4. Select Register.
+5. Create a faculty account with any valid email address and a password with letters and numbers.
+6. Sign in and confirm the faculty dashboard opens.
+7. Confirm the upload area reminds visitors to use sample files only.
+8. Upload a sample credential image from `public/demo-samples`.
 
 The visitor account is stored only in the current browser when demo mode is active.
 The generated sample set includes certificate, transcript, diploma, CV, and research summary SVG files.
@@ -53,7 +52,6 @@ Clerk-authenticated visitors are still mapped to browser-local faculty demo prof
 1. On landing, login, and register, confirm the public theme toggle is enabled.
 2. After sign-in, confirm the sidebar is a light green rail in light mode and a deep green rail in dark mode.
 3. Confirm faculty and admin status chips remain readable in both themes.
-4. On login and register, confirm the **Web Vitals** button is not covered by the demo access panel and still opens the metrics panel.
 
 ## Reset
 
@@ -81,13 +79,12 @@ Still capture writes:
 - `profile.png`
 - `dashboard.png` (admin)
 - `approvals.png`
-- `web-vitals.png`
 
 Motion capture writes:
 
 - `preview.gif` and `demo.mp4`
 - `feature-upload.gif`, `feature-approvals.gif`, `feature-profile.gif`
-- `feature-uploaded-files.gif`, `feature-theme.gif`, `feature-web-vitals.gif`
+- `feature-uploaded-files.gif`, `feature-theme.gif`
 
 Clip usage, size budget, and `DOCS_MEDIA_ONLY` are in `docs/media/README.md`. Open Graph share cards are `npm run docs:og`. Override the capture target with `PLAYWRIGHT_BASE_URL` when needed.
 

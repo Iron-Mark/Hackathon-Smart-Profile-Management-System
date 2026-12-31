@@ -141,16 +141,6 @@ const CARDS = [
     footer: 'Theme toggle',
   },
   {
-    id: 'web-vitals',
-    output: path.join(OUT_DIR, 'web-vitals.png'),
-    kicker: 'Local telemetry',
-    title: 'Core Web Vitals in this browser',
-    subtitle: 'LCP, INP, CLS, FCP, and TTFB stay on-device. Nothing is sent anywhere.',
-    pills: ['Session only', 'No analytics sink'],
-    shots: ['docs/images/web-vitals.png'],
-    footer: 'Web Vitals panel',
-  },
-  {
     id: 'preview',
     output: path.join(OUT_DIR, 'preview.png'),
     kicker: 'Demo file preview',

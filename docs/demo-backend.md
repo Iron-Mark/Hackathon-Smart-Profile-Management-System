@@ -14,7 +14,7 @@ Clerk can be enabled as an optional identity showcase by setting `VITE_CLERK_PUB
 
 The data is stored in the visitor's browser storage under `smart-profile-demo-state-v1`. It does not sync across browsers, devices, or users.
 
-Theme preference is separate from demo state. `next-themes` stores the selected light/dark mode in local `theme` storage so the CCIS green chrome survives a refresh in that browser. Local Web Vitals readings are session-only and are not written into demo state.
+Theme preference is separate from demo state. `next-themes` stores the selected light/dark mode in local `theme` storage so the CCIS green chrome survives a refresh in that browser.
 
 ## What It Does Not Do
 

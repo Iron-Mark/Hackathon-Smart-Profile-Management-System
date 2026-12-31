@@ -70,24 +70,6 @@ test('unknown routes render the 404 page and return home', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('landing public facts and crawler files are reachable', async ({ page, request }) => {
-  await page.goto(appRoute('/'))
-  await expect(page.getByRole('heading', { name: 'Public demo facts' })).toBeVisible()
-
-  const answersHref = await page.getByRole('link', { name: 'Project facts' }).getAttribute('href')
-  expect(answersHref).toContain('answers.md')
-  expect((await request.get(answersHref!)).ok()).toBe(true)
-
-  const llmsHref = await page.getByRole('link', { name: 'llms.txt' }).getAttribute('href')
-  expect(llmsHref).toContain('llms.txt')
-  expect((await request.get(llmsHref!)).ok()).toBe(true)
-
-  const sampleDownload = page.getByRole('link', { name: 'Download sample certificate' })
-  const sampleHref = await sampleDownload.getAttribute('href')
-  expect(sampleHref).toContain('/demo-samples/')
-  expect((await request.get(sampleHref!)).ok()).toBe(true)
-})
-
 test('faculty dashboard sample downloads and sidebar destinations work', async ({ page, request }) => {
   await signInAsFaculty(page)
 

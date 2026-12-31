@@ -9,19 +9,13 @@ import {
   isAccountRole,
   type AccountRole
 } from "@/lib/demoAuth";
-import { Loader2 } from "lucide-react";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { useUser } from "@clerk/react";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRole?: AccountRole;
 }
-
-const loadingScreen = (
-  <div className="flex h-screen w-full items-center justify-center">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-  </div>
-);
 
 export default function ProtectedRoute(props: ProtectedRouteProps) {
   if (isClerkEnabled) {
@@ -62,7 +56,7 @@ function ClerkSyncedProtectedRoute(props: ProtectedRouteProps) {
   }, [isLoaded, isSignedIn, user]);
 
   if (!isLoaded || syncing) {
-    return loadingScreen;
+    return <LoadingScreen message={syncing ? "Preparing your profile" : "Checking your account"} />;
   }
 
   if (syncError) {
@@ -123,7 +117,7 @@ function DemoProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
   }, [requiredRole]);
 
   if (loading) {
-    return loadingScreen;
+    return <LoadingScreen message="Checking your access" />;
   }
 
   if (redirect) {

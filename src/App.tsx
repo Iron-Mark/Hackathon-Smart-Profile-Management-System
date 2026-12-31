@@ -3,12 +3,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import NotFound from "@/pages/404";
 import { SeoRouteMeta } from "@/components/SeoRouteMeta";
 import { appRoutes, renderRouteElement } from "@/routes/appRoutes";
+import { LoadingScreen } from "@/components/LoadingScreen";
 
-const routeFallback = (
-  <div role="status" className="min-h-screen bg-background p-6 text-foreground">
-    Loading screen...
-  </div>
-);
+const routeFallback = <LoadingScreen message="Opening Smart Profile" />;
 
 function App() {
   return (

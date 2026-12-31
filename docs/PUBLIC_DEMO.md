@@ -13,7 +13,7 @@ The current UI uses one CCIS green token system for light and dark mode. The lan
 ## Fast Path
 
 1. Open the deployed app.
-2. Confirm the landing page shows **Browser-local demo mode**, a theme toggle, and a lower-right **Web Vitals** button.
+2. Confirm the landing page shows **Browser-local demo mode** and a theme toggle.
 3. Select **Start demo**.
 4. Sign in with the prefilled faculty credentials.
 5. Upload one of the generated sample files from `public/demo-samples`.
@@ -26,7 +26,7 @@ These captures match the restored public chrome. Refresh stills with `npm run do
 
 - `docs/media/preview.gif` — looping Start demo → faculty workspace preview
 - `docs/media/demo.mp4` — silent full walkthrough (upload, approve, profile bio)
-- `docs/media/feature-upload.gif` / `feature-approvals.gif` / `feature-profile.gif` / `feature-uploaded-files.gif` / `feature-theme.gif` / `feature-web-vitals.gif`
+- `docs/media/feature-upload.gif` / `feature-approvals.gif` / `feature-profile.gif` / `feature-uploaded-files.gif` / `feature-theme.gif`
 - `docs/images/landing-light.png` / `docs/images/landing-dark.png` — public landing hero in both themes
 - `docs/images/landing-workflow.png` — numbered workflow, compact samples, and public facts
 - `docs/images/login.png` — seeded Faculty demo / Admin demo shortcuts
@@ -35,7 +35,6 @@ These captures match the restored public chrome. Refresh stills with `npm run do
 - `docs/images/profile.png` — profile builder and biography draft
 - `docs/images/dashboard.png` — admin reviewer dashboard
 - `docs/images/approvals.png` — approval queue with Approve, Return, and View
-- `docs/images/web-vitals.png` — Core Web Vitals panel on the landing page
 - `public/og-image.png` / `public/og/*.png` — 1200x630 share cards composed from the seal and stills (`npm run docs:og`)
 
 ## Safety Notes
@@ -46,8 +45,6 @@ These captures match the restored public chrome. Refresh stills with `npm run do
 - Uploaded files and account state stay in the current browser and are not synced to a server.
 - Clerk Organizations, when enabled, are showcase context only and do not grant admin access in this static app.
 - Use **Clear demo data** in the sidebar or **Reset demo data** on auth pages to restore the seeded state.
-- The Web Vitals button and panel are local to the browser, show the live collected-metric count for that session, and do not send analytics anywhere.
-- The Web Vitals control sits above the login/register demo access panel so it stays clickable.
 
 ## Share Preview
 
@@ -68,6 +65,5 @@ Run these after GitHub Pages publishes:
 - Faculty upload accepts the sample certificate and rejects oversized or unsupported files.
 - Admin can view and approve an uploaded file.
 - Faculty can view the approved file from Uploaded Files.
-- The lower-right **Web Vitals** button opens a panel with live session metrics on landing, login, and the faculty dashboard.
 - `https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/sitemap.xml`, `https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/robots.txt`, `https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/llms.txt`, and `https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/og-image.png` return 200 from the deployed GitHub Pages base path.
 - `https://iron-mark.github.io/Hackathon-Smart-Profile-Management-System/answers.md` returns 200 and matches the public demo facts.
