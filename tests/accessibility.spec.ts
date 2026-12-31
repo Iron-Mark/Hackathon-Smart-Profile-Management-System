@@ -49,15 +49,11 @@ test('main user screens meet WCAG A/AA automated accessibility checks', async ({
     await setTheme(page, theme)
     await expectNoAccessibilityViolations(page, '/', theme)
 
-    const publicFact = page.getByRole('button', { name: 'Where is public demo data stored?' })
+    const publicFact = page.getByRole('button', { name: 'Is this connected to official university records?' })
     await publicFact.focus()
     await page.keyboard.press('Enter')
     await expect(publicFact).toHaveAttribute('aria-expanded', 'true')
     await expectNoAccessibilityViolations(page, '/ (expanded FAQ)', theme)
-
-    await page.getByRole('button', { name: /^Web Vitals/ }).click()
-    await expect(page.getByRole('region', { name: 'Web Vitals panel' })).toBeVisible()
-    await expectNoAccessibilityViolations(page, '/ (Web Vitals open)', theme)
 
     await page.goto(appRoute('/auth/login'))
     await setTheme(page, theme)
@@ -72,6 +68,16 @@ test('main user screens meet WCAG A/AA automated accessibility checks', async ({
     await addEducation.click()
     const educationDialog = page.getByRole('dialog', { name: 'Add Education' })
     await expect(educationDialog).toBeVisible()
+    await page.evaluate(async () => {
+      const animatedElements = document.querySelectorAll(
+        '[data-slot="dialog-overlay"], [data-slot="dialog-content"]'
+      )
+      await Promise.all(
+        [...animatedElements]
+          .flatMap(element => element.getAnimations())
+          .map(animation => animation.finished)
+      )
+    })
     await expectNoAccessibilityViolations(page, '/faculty/profile (Add Education dialog)', theme)
     await page.keyboard.press('Escape')
     await expect(educationDialog).toBeHidden()

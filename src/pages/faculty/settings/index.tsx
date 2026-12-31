@@ -22,6 +22,32 @@ import { toast } from "sonner";
 import { logAudit } from "@/tools/database/logAudit";
 import { Lock, LogOut, Bell, Shield } from "lucide-react";
 
+interface PreferenceSwitchRowProps {
+  id: string;
+  label: string;
+  description: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+function PreferenceSwitchRow({
+  id,
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: PreferenceSwitchRowProps) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <div className="space-y-0.5">
+        <Label htmlFor={id} className="text-base">{label}</Label>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
+
 function Preferences() {
   const [notifications, setNotifications] = useState(true);
   const { resolvedTheme, setTheme } = useTheme();
@@ -47,29 +73,21 @@ function Preferences() {
       description="Manage your app experience and notifications."
     >
       <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <div className="space-y-0.5">
-            <Label htmlFor="notifications" className="text-base">Push Notifications</Label>
-            <p className="text-sm text-muted-foreground">Receive alerts about document approvals.</p>
-          </div>
-          <Switch
-            id="notifications"
-            checked={notifications}
-            onCheckedChange={handleToggle}
-          />
-        </div>
+        <PreferenceSwitchRow
+          id="notifications"
+          label="Push Notifications"
+          description="Receive alerts about document approvals."
+          checked={notifications}
+          onCheckedChange={handleToggle}
+        />
 
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <div className="space-y-0.5">
-            <Label htmlFor="dark-mode" className="text-base">Dark Mode</Label>
-            <p className="text-sm text-muted-foreground">Switch to a darker interface theme.</p>
-          </div>
-          <Switch
-            id="dark-mode"
-            checked={isDarkMode}
-            onCheckedChange={handleThemeToggle}
-          />
-        </div>
+        <PreferenceSwitchRow
+          id="dark-mode"
+          label="Dark Mode"
+          description="Switch to a darker interface theme."
+          checked={isDarkMode}
+          onCheckedChange={handleThemeToggle}
+        />
       </div>
     </Section>
   );

@@ -4,7 +4,6 @@ import App from "./App";
 import "./styles/global.css";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { NetworkListener } from "./components/NetworkListener";
-import { WebVitalsPanel } from "./components/WebVitalsPanel";
 import { ClerkProviderBoundary } from "./components/ClerkProviderBoundary";
 import { validateEnv } from "./lib/env";
 import { ThemeProvider } from "next-themes";
@@ -22,7 +21,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <NetworkListener />
           <ThemedToaster position="top-right" className="print:hidden" />
           <App />
-          <WebVitalsPanel />
         </ErrorBoundary>
       </ThemeProvider>
     </ClerkProviderBoundary>

@@ -18,6 +18,7 @@ import demoAccountActions from '@/tools/accounts/demoAccountActions'
 import { isDemoBackendEnabled, resetDemoBackendState } from '@/client/demoBackend'
 import logoLong from '@/assets/LOGO-FPMS_Long.png'
 import { ClerkShowcaseControls } from '@/components/ClerkShowcaseControls'
+import { Button } from '@/components/ui/button'
 
 import {
   Sidebar,
@@ -131,14 +132,15 @@ export function AppSidebar ({ className }: AppSidebarProps) {
               </SidebarMenu>
               {showDemoReset && (
                 <div className="mt-6">
-                  <button
+                  <Button
                     type="button"
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-md p-2 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground"
+                    variant="ghost"
+                    className="flex w-full cursor-pointer items-center justify-start gap-2 rounded-md p-2 text-left text-[inherit] text-sidebar-foreground transition-colors hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground focus-visible:bg-sidebar-accent focus-visible:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent/80 dark:hover:text-sidebar-accent-foreground"
                     onClick={handleDemoReset}
                   >
                     <RotateCcw className="h-5 w-5" />
                     <span>Clear demo data</span>
-                  </button>
+                  </Button>
                 </div>
               )}
             </SidebarGroupContent>

@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { PageShell } from '@/components/layout/PageShell'
 import { Section } from '@/components/layout/Section'
+import { LoadingScreen } from '@/components/LoadingScreen'
 import { Accordion } from '@/components/ui/accordion'
 import { Edit3Icon, Trash2Icon } from 'lucide-react'
 import { analyzeDocument } from '@/tools/ai/analyzeDocument'
@@ -388,7 +389,7 @@ export default function ProfilePage () {
   }
 
   if (isLoading) {
-    return <div className="flex h-screen items-center justify-center bg-background text-foreground">Loading Profile...</div>
+    return <LoadingScreen message="Loading your profile" />
   }
 
   return (

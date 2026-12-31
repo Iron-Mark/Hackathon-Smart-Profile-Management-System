@@ -2,6 +2,7 @@ import React, { useCallback, useId, useRef, useState } from 'react'
 import { UploadCloud, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { ALLOWED_UPLOAD_TYPES, validateUploadFiles } from '@/lib/uploadValidation'
+import { Button } from '@/components/ui/button'
 
 interface DropZoneProps {
   setData: (files: File[]) => void
@@ -149,14 +150,15 @@ const DropZone: React.FC<DropZoneProps> = ({
         onChange={handleFileInputChange}
       />
 
-      <button
+      <Button
         type='button'
         onClick={() => inputRef.current?.click()}
         disabled={isSubmitting}
-        className='inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30'
+        variant='outline'
+        className='min-h-11 border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30 dark:hover:bg-accent'
       >
         Browse files
-      </button>
+      </Button>
 
       {feedbackMessages.length > 0 && (
         <div
@@ -181,7 +183,7 @@ const DropZone: React.FC<DropZoneProps> = ({
               <div className='truncate w-full' title={file.name}>
                 {file.name}
               </div>
-              <button
+              <Button
                 type='button'
                 aria-label={`Remove ${file.name}`}
                 disabled={isSubmitting}
@@ -189,28 +191,31 @@ const DropZone: React.FC<DropZoneProps> = ({
                   e.stopPropagation()
                   handleRemove(index)
                 }}
-                className='inline-flex size-11 shrink-0 items-center justify-center rounded-md text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50'
+                variant='ghost'
+                size='icon'
+                className='size-11 shrink-0 cursor-pointer rounded-md text-destructive transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 dark:hover:bg-destructive/10 dark:hover:text-destructive'
               >
                 <X className='h-4 w-4' aria-hidden='true' />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
       )}
 
-      <button
+      <Button
         type='button'
         disabled={files.length === 0 || isSubmitting}
         onClick={e => {
           e.stopPropagation()
           handleUploadClick()
         }}
-        className='inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 sm:w-auto'
+        variant='default'
+        className='min-h-11 w-full cursor-pointer rounded-md bg-primary px-4 py-2 text-[inherit] font-semibold text-primary-foreground shadow-none transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 sm:w-auto'
       >
         <span aria-live='polite'>
           {isSubmitting ? 'Processing files...' : 'Submit files'}
         </span>
-      </button>
+      </Button>
     </section>
   )
 }

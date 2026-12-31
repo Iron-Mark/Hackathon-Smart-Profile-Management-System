@@ -99,15 +99,10 @@ Looping GIFs for README, social posts, and later marketing. The silent MP4 walkt
     </td>
   </tr>
   <tr>
-    <td align="center">
+    <td align="center" colspan="2">
       <img src="docs/media/feature-theme.gif" alt="Faculty workspace switching from light mint chrome to dark green-black chrome" />
       <br />
       <sub>Light and dark theme</sub>
-    </td>
-    <td align="center">
-      <img src="docs/media/feature-web-vitals.gif" alt="Landing page Core Web Vitals panel showing LCP, FCP, and TTFB" />
-      <br />
-      <sub>Web Vitals</sub>
     </td>
   </tr>
 </table>
@@ -169,11 +164,6 @@ Light and dark mode share one CCIS green token system. The landing hero stays a 
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/web-vitals.png" alt="Landing page with the Core Web Vitals panel open showing LCP, FCP, and TTFB" width="920" />
-</p>
-<p align="center"><sub>Local Core Web Vitals: LCP, INP, CLS, FCP, and TTFB stay in this browser. Nothing is sent anywhere.</sub></p>
-
 Refresh captures after UI changes (`npm run dev` in another terminal):
 
 ```bash
@@ -198,7 +188,6 @@ Reviewers can click through a complete loop without private backend accounts, st
 | Admin review | Open a demo preview, approve or return the file, and leave an audit trail in local demo storage. |
 | Profile proof | Edit professional details and draft a biography from approved credentials. |
 | CCIS theme | Light mint surfaces and dark green-black chrome share one brand, with a public theme toggle. |
-| Reviewer telemetry | Lower-right Web Vitals reports LCP, INP, CLS, FCP, and TTFB locally. |
 
 Public checkpoint: [`v2.1.3`](https://github.com/Iron-Mark/Hackathon-Smart-Profile-Management-System/releases/tag/v2.1.3). Current release notes live in [`docs/release-status.md`](docs/release-status.md).
 

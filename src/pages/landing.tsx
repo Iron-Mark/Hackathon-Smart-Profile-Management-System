@@ -1,68 +1,75 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Github,
 } from 'lucide-react'
+import { MockFrame } from 'react-mockframe'
+import 'react-mockframe/styles/mockframe-iphones.css'
+import 'react-mockframe/styles/mockframe-laptops.css'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { MetricStrip } from '@/components/layout/MetricStrip'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
-const publicDemoFacts = [
+const profileFaqs = [
   {
-    question: 'What is Smart Profile Management System?',
+    question: 'How do faculty submit credentials?',
     answer:
-      'A restored 7th CCIS Hackathon showcase for faculty credential uploads, admin review, and approval tracking.',
+      'Open Uploaded Files. Choose a category, then select or drop a file. The submission appears in the review queue as Pending.',
   },
   {
-    question: 'Can anyone try the public demo?',
+    question: 'Which file types can I upload?',
     answer:
-      'Yes. Visitors can use seeded reviewer accounts or register a browser-local faculty account with any valid email.',
+      'Upload JPG, PNG, GIF, SVG, PDF, DOC, or DOCX files up to 2 MB each.',
   },
   {
-    question: 'Where is public demo data stored?',
+    question: 'What do the review statuses mean?',
     answer:
-      'Demo data stays in your browser. Accounts, submissions, audit logs, and uploaded file metadata are stored locally.',
+      'Pending submissions await review. Approved credentials appear on the faculty profile. Returned submissions need follow-up from the faculty member.',
   },
   {
-    question: 'Should visitors upload real faculty records?',
+    question: 'What can I add to a faculty profile?',
     answer:
-      'No. The public showcase is for generated sample files only, not real IDs, transcripts, licenses, or private records.',
+      'Add education, work experience, and professional development details. Approved credentials appear alongside them.',
   },
   {
-    question: 'Does the GitHub Pages demo need backend or OpenAI secrets?',
+    question: 'Is this connected to official university records?',
     answer:
-      'No. The public build runs in demo mode with deterministic browser-local data and fallback AI/OCR behavior.',
+      'No. This public site stores showcase data in your browser. It does not connect to university systems. Use the sample files only. Do not upload real IDs, transcripts, or other private records.',
   },
   {
-    question: 'Who maintains the restored public demo?',
+    question: 'Who maintains Smart Profile today?',
     answer:
-      'Mark Siazon is the sole maintainer of the restored public demo and repository.',
-  },
-  {
-    question: 'Who built the original 7th CCIS Hackathon project?',
-    answer:
-      'The past initial hackathon team was Team 2nd Choice: Mark Siazon, Charles Nathaniel Togle, and Alexa San Jose.',
+      'Mark Siazon maintains Smart Profile and does most of its current development. Team 2nd Choice built the original 7th CCIS Hackathon project: Mark Siazon, Charles Nathaniel Togle, and Alexa San Jose.',
   },
 ]
 
 const workflowSteps = [
   {
-    title: 'Faculty upload',
-    description: 'Add a generated credential sample.',
+    role: 'Faculty',
+    title: 'Submit a credential',
+    description: 'Upload a certificate, transcript, or CV.',
   },
   {
-    title: 'Admin review',
-    description: 'Approve or return the document.',
+    role: 'Administrator',
+    title: 'Review the submission',
+    description: 'Approve it or return it for changes.',
   },
   {
-    title: 'Profile proof',
-    description: 'Build a faculty profile from approved records.',
+    role: 'Faculty profile',
+    title: 'Show approved credentials',
   },
 ]
 
@@ -89,33 +96,69 @@ const sampleDocuments = [
   },
 ]
 
-const reviewerStats = [
-  { label: 'Seeded roles', value: '2' },
-  { label: 'Sample credential types', value: '5' },
-  { label: 'Private services required', value: '0' },
-]
-
 export default function Landing() {
   const assetPath = (fileName: string) => `${import.meta.env.BASE_URL}${fileName}`
   const samplePath = (fileName: string) => `${import.meta.env.BASE_URL}demo-samples/${fileName}`
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [selectedSample, setSelectedSample] =
+    useState<(typeof sampleDocuments)[number] | null>(null)
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const nextState = window.scrollY > 8
+      setIsScrolled((currentState) => currentState === nextState ? currentState : nextState)
+    }
+
+    updateScrollState()
+    window.addEventListener('scroll', updateScrollState, { passive: true })
+
+    return () => window.removeEventListener('scroll', updateScrollState)
+  }, [])
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
-      <section className="relative flex min-h-[min(86dvh,54rem)] items-center bg-hero px-5 py-16 text-hero-foreground sm:px-8 lg:px-12">
-        <div className="relative mx-auto grid w-full max-w-7xl gap-10">
-          <nav aria-label="Public demo navigation" className="flex flex-wrap items-center justify-between gap-4">
-            <Link to="/" className="inline-flex min-h-11 items-center gap-3 rounded-md text-sm font-semibold text-hero-foreground">
-              <img className="h-10 w-10 rounded-md bg-hero-foreground/95 object-contain p-1" alt="FPMS logo" src={assetPath('fav-icon.png')} />
-              <span>Smart Profile</span>
-            </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <ThemeToggle className="text-hero-foreground hover:bg-hero-foreground/15 hover:text-hero-foreground" />
-              <Button asChild variant="secondary" size="sm">
-                <Link to="/auth/login">Sign in</Link>
-              </Button>
-            </div>
-          </nav>
-
+    <>
+      <nav
+        aria-label="Public demo navigation"
+        data-scrolled={isScrolled}
+        className={`fixed inset-x-0 top-0 z-50 border-b px-5 py-2 transition-colors duration-200 sm:px-8 lg:px-12 ${
+          isScrolled
+            ? 'border-border/70 bg-background/95 text-foreground shadow-sm backdrop-blur-sm'
+            : 'border-transparent bg-transparent text-hero-foreground'
+        }`}
+      >
+        <div className="mx-auto flex min-h-12 w-full max-w-7xl flex-wrap items-center justify-between gap-4">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-3 rounded-md text-sm font-semibold">
+            <img className="h-10 w-10 rounded-md bg-hero-foreground/95 object-contain p-1" alt="FPMS logo" src={assetPath('fav-icon.png')} />
+            <span>Smart Profile</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle
+              className={isScrolled
+                ? 'text-foreground hover:bg-muted hover:text-foreground'
+                : 'text-hero-foreground hover:bg-hero-foreground/15 hover:text-hero-foreground'}
+            />
+            <Button asChild variant={isScrolled ? 'ghost' : 'secondary'} size="sm">
+              <Link to="/auth/login">Sign in</Link>
+            </Button>
+          </div>
+        </div>
+      </nav>
+      <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <section className="relative isolate flex min-h-[min(86dvh,54rem)] items-center bg-hero px-5 py-16 text-hero-foreground sm:px-8 lg:px-12">
+        {/* Photo by Vitaly Gariev on Unsplash, used under the Unsplash License. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 bg-left bg-cover bg-no-repeat opacity-90"
+          style={{
+            backgroundImage: `url("${assetPath('hero-faculty.webp')}")`,
+            transform: 'scaleX(-1)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-hero via-hero/95 to-hero/68 sm:to-hero/60 lg:to-hero/38"
+        />
+        <div className="relative z-10 mx-auto w-full max-w-7xl">
           <div className="max-w-4xl pt-10">
             <Badge className="mb-5 border-hero-foreground/30 bg-hero-foreground/15 text-hero-foreground">
               Browser-local demo mode
@@ -141,38 +184,94 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-background px-5 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <MetricStrip
-            items={reviewerStats.map((stat) => ({
-              label: stat.label,
-              value: stat.value,
-            }))}
-          />
-        </div>
-      </section>
-
-      <section className="bg-background px-5 py-16 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8 max-w-3xl">
-            <h2 className="text-3xl font-bold tracking-normal">From upload to faculty profile</h2>
-            <p className="mt-3 text-muted-foreground">
-              Try document review and profile building with fictional demo data.
+      <section className="bg-muted/30 px-5 py-16 sm:px-8 lg:px-12">
+        <div className="workflow-showcase-grid mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <h2 className="max-w-xl text-3xl font-bold tracking-normal sm:text-4xl">
+              Faculty profile management
+            </h2>
+            <p className="mt-3 max-w-[42ch] text-muted-foreground">
+              Keep credentials, education, and experience together.
             </p>
+            <ol className="mt-7 space-y-7">
+              {workflowSteps.map((step, index) => (
+                <li key={step.title} className="flex min-w-0 gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold tabular-nums text-primary"
+                  >
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-muted-foreground">{step.role}</p>
+                    <h3 className="mt-1 text-lg font-semibold tracking-tight">{step.title}</h3>
+                    {step.description ? (
+                      <p className="mt-1 max-w-[32ch] text-sm leading-6 text-muted-foreground">
+                        {step.description}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="divide-y divide-border">
-            {workflowSteps.map((step, index) => (
-              <li key={step.title} className="flex gap-4 py-5 sm:gap-6">
-                <span className="w-8 shrink-0 text-lg font-semibold tabular-nums text-muted-foreground">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <figure className="mx-auto w-full max-w-[38rem] lg:justify-self-end xl:max-w-none">
+            <div className="workflow-device-pair">
+              <MockFrame
+                className="workflow-device-pair__laptop"
+                color="space-black"
+                device="MacBook Pro"
+                hideNotch
+                width={960}
+                height={624}
+                style={{ margin: 0 }}
+              >
+                <img
+                  src={assetPath('workflow-approvals-macbook.webp')}
+                  alt="Faculty credential approvals open on a MacBook Pro."
+                  width="960"
+                  height="624"
+                  loading="lazy"
+                  decoding="async"
+                  className="workflow-device-pair__screen workflow-device-pair__screen--light"
+                />
+                <img
+                  src={assetPath('workflow-approvals-macbook-dark.webp')}
+                  alt="Faculty credential approvals open on a MacBook Pro."
+                  width="960"
+                  height="624"
+                  loading="lazy"
+                  decoding="async"
+                  className="workflow-device-pair__screen workflow-device-pair__screen--dark"
+                />
+              </MockFrame>
+              <MockFrame
+                className="workflow-device-pair__phone"
+                color="black"
+                device="iPhone 17"
+                style={{ margin: 0 }}
+              >
+                <img
+                  src={assetPath('workflow-approvals-mobile.webp')}
+                  alt="The same approvals queue open on an iPhone."
+                  width="402"
+                  height="874"
+                  loading="lazy"
+                  decoding="async"
+                  className="workflow-device-pair__screen workflow-device-pair__screen--light"
+                />
+                <img
+                  src={assetPath('workflow-approvals-mobile-dark.webp')}
+                  alt="The same approvals queue open on an iPhone."
+                  width="402"
+                  height="874"
+                  loading="lazy"
+                  decoding="async"
+                  className="workflow-device-pair__screen workflow-device-pair__screen--dark"
+                />
+              </MockFrame>
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -186,54 +285,86 @@ export default function Landing() {
               </p>
             </div>
           </div>
-          <ul className="divide-y divide-border">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {sampleDocuments.map((document) => (
-              <li key={document.fileName} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
-                <img
-                  src={samplePath(document.fileName)}
-                  alt={`${document.title} sample preview`}
-                  className="h-16 w-24 shrink-0 rounded-md object-cover"
-                  loading="lazy"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{document.title}</p>
-                </div>
-                <a className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary/80" href={samplePath(document.fileName)} download={document.fileName}>
-                  Download sample {document.title.toLowerCase()}
-                </a>
+              <li key={document.fileName}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto min-h-0 w-full flex-col items-stretch justify-start gap-0 whitespace-normal rounded-lg bg-transparent px-2 py-3 text-left font-normal text-foreground transition-opacity duration-150 hover:bg-transparent hover:opacity-80 dark:hover:bg-transparent"
+                  onClick={() => setSelectedSample(document)}
+                >
+                  <img
+                    src={samplePath(document.fileName)}
+                    alt=""
+                    aria-hidden="true"
+                    className="aspect-[4/3] w-full object-contain"
+                    loading="lazy"
+                  />
+                  <span className="px-1 pt-3 font-medium">{document.title}</span>
+                  <span className="px-1 pb-1 pt-1 text-xs text-muted-foreground">
+                    View sample
+                  </span>
+                </Button>
               </li>
             ))}
           </ul>
+          <Dialog
+            open={selectedSample !== null}
+            onOpenChange={(open) => {
+              if (!open) setSelectedSample(null)
+            }}
+          >
+            <DialogContent className="max-w-3xl border-0">
+              {selectedSample && (
+                <>
+                  <DialogHeader>
+                    <DialogTitle>{selectedSample.title} sample preview</DialogTitle>
+                  </DialogHeader>
+                  <img
+                    src={samplePath(selectedSample.fileName)}
+                    alt={`${selectedSample.title} sample preview`}
+                    className="max-h-[65dvh] w-full object-contain"
+                  />
+                  <DialogFooter>
+                    <Button asChild>
+                      <a
+                        href={samplePath(selectedSample.fileName)}
+                        download={selectedSample.fileName}
+                      >
+                        Download sample {selectedSample.title.toLowerCase()}
+                      </a>
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </section>
 
       <section className="bg-background px-5 py-16 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8 max-w-3xl">
-            <h2 className="text-3xl font-bold tracking-normal">Public demo facts</h2>
+        <div className="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.5fr)] lg:gap-16">
+          <div className="max-w-md">
+            <h2 className="text-2xl font-bold tracking-normal sm:text-3xl">
+              Frequently asked questions
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              For faculty submitting credentials and administrators reviewing them.
+            </p>
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {publicDemoFacts.map((fact) => (
-              <AccordionItem key={fact.question} value={fact.question} className="border-border">
-                <AccordionTrigger className="py-4 text-left text-base font-medium hover:no-underline">
+          <Accordion type="single" collapsible className="w-full space-y-1">
+            {profileFaqs.map((fact) => (
+              <AccordionItem key={fact.question} value={fact.question} className="border-0">
+                <AccordionTrigger className="gap-4 py-5 text-left text-base font-medium hover:text-primary hover:no-underline sm:text-lg">
                   {fact.question}
                 </AccordionTrigger>
-                <AccordionContent className="max-w-[65ch] text-muted-foreground leading-6">
+                <AccordionContent className="max-w-[65ch] pb-5 text-muted-foreground leading-6">
                   {fact.answer}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="secondary">
-              <a href={assetPath('answers.md')}>
-                Project facts
-              </a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href={assetPath('llms.txt')}>llms.txt</a>
-            </Button>
-          </div>
         </div>
       </section>
 
@@ -256,6 +387,7 @@ export default function Landing() {
           </div>
         </div>
       </footer>
-    </main>
+      </main>
+    </>
   )
 }
